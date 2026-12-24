@@ -173,7 +173,7 @@
         </div>
       </section>
       <section class="card">
-        <div class="head"><h2>오늘의 영단어</h2><small>중학생이 알아야 할 단어 5개</small></div>
+        <div class="head"><h2>오늘의 영단어</h2><small>중학생이 알아야 할 단어 3개</small></div>
         <ul id="words" class="list words"></ul>
       </section>
       <section class="card">
@@ -330,7 +330,7 @@
     "자기 전에 이불 덮고 드라마 한 편 같이 보기.",
     "올해 가기 전에 같이 하고 싶은 일 세 가지 적어 보기."
   ];
-  var WORDS = [ // "단어|뜻|예문|해석" 하루 5개씩, 20일마다 처음으로 돌아갑니다.
+  var WORDS = [ // "단어|뜻|예문|해석" 하루 3개씩 차례로 나옵니다.
     "achieve|이루다, 해내다|She achieved her goal.|그녀는 목표를 이루었다.",
     "common|흔한, 공통의|It is a common mistake.|그것은 흔한 실수다.",
     "enough|충분한|We have enough time.|우리는 시간이 충분하다.",
@@ -437,9 +437,8 @@
     var d = toDate(today), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5), h = HEARTS[n % HEARTS.length], k = n;
     $("h-girl").textContent = h[0]; $("h-mom").textContent = h[1];
     $("together").textContent = TOGETHER[n % TOGETHER.length];
-    var from = n * 5 % WORDS.length;
-    $("words").replaceChildren.apply($("words"), WORDS.slice(from, from + 5).map(function(x){
-      var w = x.split("|"), row = el("div"), b = el("b", w[0]), ex = el("small", w[2]);
+    $("words").replaceChildren.apply($("words"), [0, 1, 2].map(function(i){
+      var w = WORDS[(n * 3 + i) % WORDS.length].split("|"), row = el("div"), b = el("b", w[0]), ex = el("small", w[2]);
       b.lang = ex.lang = "en"; row.append(b, el("em", w[1]), ex, el("small", w[3]));
       return wrapLi(row);
     }));
