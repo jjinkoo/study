@@ -97,6 +97,10 @@
   .words b{font-size:19px}
   .words em{font-style:normal;font-weight:700;color:#a03d2b}
   .words small{grid-column:1/-1;line-height:1.5}
+  .words button{justify-self:start;padding:8px 14px 8px 10px;background:#fff0ec;color:#a03d2b;font-size:19px;font-weight:700;text-align:left}
+  .words button.ex{grid-column:1/-1;padding:8px 12px 8px 10px;background:#f6f3fb;color:#4b4560;font-size:14px;font-weight:500;line-height:1.5}
+  .words button svg{width:18px;height:18px;margin-right:7px;vertical-align:-3px}
+  .words button.on{background:#a03d2b;color:#fff}
   .plan div{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .plan em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#a03d2b}
   .note{margin:0;padding:8px 0;font-size:14px;line-height:1.6;color:#4b5563}
@@ -173,7 +177,7 @@
         </div>
       </section>
       <section class="card">
-        <div class="head"><h2>오늘의 영단어</h2><small>중학생이 알아야 할 단어 3개</small></div>
+        <div class="head"><h2>오늘의 영단어</h2><small id="say-tip">단어나 예문을 누르면 읽어 줘요</small></div>
         <ul id="words" class="list words"></ul>
       </section>
       <section class="card">
@@ -249,6 +253,7 @@
       if(fam === "reset" && depth) history.go(-depth);
       if(fam === "exit") goHome();
     }
+    if(fam === "in" && role) offerInstall();
     if(fam !== "ready") return;
     clearTimeout(timer); timer = 0;
     var first = !app; app = {win:e.source, origin:e.origin};
@@ -438,14 +443,30 @@
     $("h-girl").textContent = h[0]; $("h-mom").textContent = h[1];
     $("together").textContent = TOGETHER[n % TOGETHER.length];
     $("words").replaceChildren.apply($("words"), [0, 1, 2].map(function(i){
-      var w = WORDS[(n * 3 + i) % WORDS.length].split("|"), row = el("div"), b = el("b", w[0]), ex = el("small", w[2]);
-      b.lang = ex.lang = "en"; row.append(b, el("em", w[1]), ex, el("small", w[3]));
+      var w = WORDS[(n * 3 + i) % WORDS.length].split("|"), row = el("div");
+      row.append(sayBtn(w[0], ""), el("em", w[1]), sayBtn(w[2], "ex"), el("small", w[3]));
       return wrapLi(row);
     }));
     ask(k); $("q-next").onclick = function(){ ask(++k) };
   }
 
-  // ▼ 급식·일정·소식
+  // ▼ 영어 읽어 주기 (휴대폰에 들어 있는 영어 목소리를 씁니다)
+  function sayBtn(text, cls){
+    var b = el("button", "", cls); b.type = "button"; b.lang = "en";
+    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+    b.append(text); b.onclick = function(){ say(text, b) }; return b;
+  }
+  function say(text, b){
+    if(!window.speechSynthesis){ $("say-tip").textContent = "소리는 Chrome이나 Safari에서 들을 수 있어요"; return }
+    var u = new SpeechSynthesisUtterance(text), v = speechSynthesis.getVoices().filter(function(x){ return /^en[-_]US/i.test(x.lang) })[0];
+    u.lang = "en-US"; u.rate = .85; if(v) u.voice = v;
+    document.querySelectorAll(".words .on").forEach(function(o){ o.classList.remove("on") }); b.classList.add("on");
+    u.onend = function(){ b.classList.remove("on") };
+    u.onerror = function(e){ b.classList.remove("on"); if(!/interrupted|canceled/.test(e.error)) $("say-tip").textContent = "이 휴대폰에서는 영어 소리가 나오지 않아요" };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+
+  // ▼ 급식·일정·소식 (지난번에 받은 내용을 먼저 보여 주고, 새로 받으면 바꿔 그립니다)
   var DAY = ["일","월","화","수","목","금","토"];
   function el(tag, text, cls){ var e = document.createElement(tag); if(text) e.textContent = text; if(cls) e.className = cls; return e }
   function toDate(s){ return new Date(+s.slice(0,4), s.slice(5,7)-1, +s.slice(8,10)) }
@@ -453,7 +474,12 @@
   function md(s){ var d = toDate(s); return (d.getMonth()+1)+"월 "+d.getDate()+"일 ("+DAY[d.getDay()]+")" }
   function note(id, text){ var p = el("p", text, "note"); $(id).replaceChildren($(id).tagName === "UL" ? wrapLi(p) : p) }
   function wrapLi(node){ var li = el("li"); li.append(node); return li }
-  function getJson(url){ return fetch(url, {cache:"no-cache"}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json() }) }
+  function getJson(url){
+    var c = new AbortController(), t = setTimeout(function(){ c.abort() }, 10000); // 10초 안에 안 오면 그만 기다립니다.
+    return fetch(url, {cache:"no-cache", signal:c.signal}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json() }).finally(function(){ clearTimeout(t) });
+  }
+  function keep(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+  function kept(k){ try{ return JSON.parse(localStorage.getItem(k)) }catch(e){ return null } }
 
   function drawMeal(m, today){
     $("m-title").textContent = m.date === today ? "오늘 급식" : md(m.date)+" 급식";
@@ -465,7 +491,20 @@
     });
     $("m-body").replaceChildren(ul, el("p", m.kcal, "kcal"));
   }
+  function drawMeals(meals, today){
+    var buttons = meals.map(function(m, i){
+      var d = toDate(m.date), b = el("button", d.getDate()+"일 "+DAY[d.getDay()]);
+      b.type = "button"; b.setAttribute("aria-pressed", i === 0);
+      b.onclick = function(){ buttons.forEach(function(o){ o.setAttribute("aria-pressed", o === b) }); drawMeal(m, today) };
+      return b;
+    });
+    $("m-days").replaceChildren.apply($("m-days"), buttons);
+    $("m-days").classList.remove("hidden"); $("m-info").classList.remove("hidden");
+    drawMeal(meals[0], today);
+  }
   function loadMeals(today){
+    var old = (kept("homeMeals") || []).filter(function(m){ return m.date >= today });
+    if(old.length) drawMeals(old, today);
     var end = toDate(today); end.setDate(end.getDate()+14);
     // shortcut: 인증키가 없어 5건까지만 옵니다. 6일 이상 보여 주려면 나이스 인증키가 필요합니다.
     getJson("https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=Q10&SD_SCHUL_CODE=8512023&MMEAL_SC_CODE=2&MLSV_FROM_YMD="+today.replace(/-/g,"")+"&MLSV_TO_YMD="+iso(end).replace(/-/g,"")).then(function(r){
@@ -477,16 +516,9 @@
         var d = x.MLSV_YMD;
         return {date:d.slice(0,4)+"-"+d.slice(4,6)+"-"+d.slice(6), kcal:x.CAL_INFO, dishes:x.DDISH_NM.split(/<br\s*\/?>/).map(function(t){return t.trim()}).filter(Boolean)};
       });
-      var buttons = meals.map(function(m, i){
-        var d = toDate(m.date), b = el("button", d.getDate()+"일 "+DAY[d.getDay()]);
-        b.type = "button"; b.setAttribute("aria-pressed", i === 0);
-        b.onclick = function(){ buttons.forEach(function(o){ o.setAttribute("aria-pressed", o === b) }); drawMeal(m, today) };
-        return b;
-      });
-      $("m-days").replaceChildren.apply($("m-days"), buttons);
-      $("m-days").classList.remove("hidden"); $("m-info").classList.remove("hidden");
-      drawMeal(meals[0], today);
-    }).catch(function(){ note("m-body", "급식을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.") });
+      if(JSON.stringify(meals) !== JSON.stringify(old)) drawMeals(meals, today); // 같으면 보고 있던 날짜를 그대로 둡니다.
+      keep("homeMeals", meals);
+    }).catch(function(){ if(!old.length) note("m-body", "급식을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.") });
   }
 
   function drawLinks(id, items){
@@ -509,12 +541,20 @@
     }));
   }
   function loadNews(today){
-    // 자동 갱신된 파일을 저장소에서 바로 읽고, 안 되면 사이트에 올라간 파일을 씁니다.
-    getJson("https://raw.githubusercontent.com/jjinkoo/study/main/data/news.json").catch(function(){ return getJson("data/news.json") }).then(function(n){
+    // 사이트 파일이 빨리 오고 저장소 파일이 더 새것일 수 있어서, 둘 다 부르고 더 새것일 때만 다시 그립니다.
+    var best = "";
+    function draw(n){
+      var at = [n.school.updated, n.edu.updated, n.schedule.updated].sort().pop();
+      if(at <= best) return;
       drawLinks("n-school", n.school.items); drawLinks("n-edu", n.edu.items); drawSchedule(n.schedule.items, today);
       var u = n.school.updated;
       $("updated").textContent = " / 학교 소식 확인: "+md(u)+" "+u.slice(11,16);
-    }).catch(function(){ ["n-school","n-edu","n-schedule"].forEach(function(id){ note(id, "불러오지 못했어요. 잠시 뒤 다시 열어 주세요.") }) });
+      best = at; keep("homeNews", n);
+    }
+    try{ draw(kept("homeNews")) }catch(e){}
+    Promise.all(["data/news.json", "https://raw.githubusercontent.com/jjinkoo/study/main/data/news.json"].map(function(u){
+      return getJson(u).then(draw).catch(function(){});
+    })).then(function(){ if(!best) ["n-school","n-edu","n-schedule"].forEach(function(id){ note(id, "불러오지 못했어요. 잠시 뒤 다시 열어 주세요.") }) });
   }
   // ▼ 날씨 (여수 소라면 좌표의 예보 모델 값이라 기상청 발표와 조금 다를 수 있습니다)
   var WX = {0:["맑음","sun"],1:["대체로 맑음","sun"],2:["구름 조금","part"],3:["흐림","cloud"],45:["안개","fog"],48:["안개","fog"],
@@ -601,6 +641,11 @@
   function refreshBtn(){ $("ibtn").classList.toggle("hidden", standalone() || !(deferred || mobile)) }
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; refreshBtn() });
   window.addEventListener("appinstalled", function(){ deferred = null; refreshBtn(); closeSheet() });
+  // 이 휴대폰에서 다이어리에 처음 들어갔을 때 한 번만 설치 안내를 띄웁니다.
+  function offerInstall(){
+    if($("ibtn").classList.contains("hidden") || kept("installAsked")) return;
+    keep("installAsked", 1); openSheet();
+  }
   $("ibtn").onclick = openSheet;
   $("s-ok").onclick = function(){ if(!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; refreshBtn(); closeSheet() }) };
   $("s-no").onclick = closeSheet; $("dim").onclick = closeSheet;
