@@ -93,11 +93,17 @@
   .list b{display:block;font-size:15px;font-weight:600;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
   .list a:hover b{text-decoration:underline}
   .list small{display:block;margin-top:2px;font-size:13px;color:#6b7280}
+  .words div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+  .words b{font-size:19px}
+  .words em{font-style:normal;font-weight:700;color:#a03d2b}
+  .words small{grid-column:1/-1;line-height:1.5}
   .plan div{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .plan em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#a03d2b}
   .note{margin:0;padding:8px 0;font-size:14px;line-height:1.6;color:#4b5563}
   .foot{margin:18px 4px 0;font-size:12px;line-height:1.6;text-align:center;color:#4b5563}
   .bar{position:fixed;top:0;left:0;right:0;z-index:6;background:#fff;border-bottom:1px solid #f3d3c6;padding:env(safe-area-inset-top) 6px 0}
+  .bar{display:flex;justify-content:space-between}
+  .bar .hidden{display:none}
   .bar button{min-height:44px;background:none;color:#a03d2b;font-weight:600}
   /* 날씨 */
   #sky{position:absolute;inset:0;overflow:hidden}
@@ -167,6 +173,10 @@
         </div>
       </section>
       <section class="card">
+        <div class="head"><h2>오늘의 영단어</h2><small>중학생이 알아야 할 단어 5개</small></div>
+        <ul id="words" class="list words"></ul>
+      </section>
+      <section class="card">
         <div class="head"><h2>말하지 못한 마음</h2></div>
         <p class="talk girl"><small>딸의 마음</small><span id="h-girl"></span></p>
         <p class="talk mom"><small>엄마의 마음</small><span id="h-mom"></span></p>
@@ -188,7 +198,7 @@
     <p class="foot">날씨: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 예보 / 급식·학사일정: 나이스 교육정보 개방 포털 / 소식: 여양중학교, 전남광주교육통<span id="updated"></span></p>
   </div>
 </main>
-<nav id="bar" class="bar hidden"><button id="back" type="button">← 메인으로</button></nav>
+<nav id="bar" class="bar hidden"><button id="back" type="button">← 메인으로</button><button id="main" type="button" class="hidden">메인으로</button></nav>
 <div id="wrap" class="behind">
   <iframe id="app" title="성장 다이어리" allow="clipboard-write"></iframe>
   <div id="loading" class="state">
@@ -232,7 +242,14 @@
   }
   window.addEventListener("message", function(e){
     if(!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(e.origin)) return;
-    if(!e.data || e.data.fam !== "ready") return;
+    var fam = e.data && e.data.fam;
+    if(role && app && e.source === app.win){ // 다이어리 안에서 화면을 옮기면 뒤로 가기 단계를 하나 쌓습니다.
+      if(fam === "nav"){ history.pushState({d:++depth}, ""); drawBar() }
+      if(fam === "pop") history.back();
+      if(fam === "reset" && depth) history.go(-depth);
+      if(fam === "exit") goHome();
+    }
+    if(fam !== "ready") return;
     clearTimeout(timer); timer = 0;
     var first = !app; app = {win:e.source, origin:e.origin};
     if(first && role) open_(); else show(null);
@@ -243,6 +260,15 @@
   if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
 
   // ▼ 메인페이지 ↔ 다이어리 (주소 끝 #kid / #mom 으로 구분해서 휴대폰 뒤로 가기도 됩니다)
+  var depth = 0, fromHome = false; // depth: 다이어리 첫 화면에서 몇 단계 들어갔는지
+  if(history.state && history.state.d) history.go(-history.state.d); // 새로고침하면 다이어리는 첫 화면부터 다시 시작합니다.
+  function drawBar(){ $("back").textContent = depth ? "← 뒤로" : "← 메인으로"; $("main").classList.toggle("hidden", !depth) }
+  function goHome(){ if(fromHome) history.go(-depth-1); else location.replace("#") }
+  window.addEventListener("popstate", function(e){
+    var d = (e.state && e.state.d) || 0;
+    if(location.hash === "#"+role && app) for(var i = depth; i > d; i--) app.win.postMessage({fam:"back"}, app.origin);
+    depth = d; drawBar();
+  });
   function route(){
     var want = {"#kid":"kid", "#mom":"mom"}[location.hash];
     $("home").classList.toggle("hidden", !!want);
@@ -252,8 +278,9 @@
     role = want || null;
     if(want){ if(app) open_(); else if(!timer) load() }
   }
-  document.querySelectorAll(".role").forEach(function(b){ b.onclick = function(){ location.hash = b.dataset.role } });
-  $("back").onclick = function(){ location.hash = "" };
+  document.querySelectorAll(".role").forEach(function(b){ b.onclick = function(){ fromHome = true; location.hash = b.dataset.role } });
+  $("back").onclick = function(){ depth ? history.back() : goHome() };
+  $("main").onclick = goHome;
   window.addEventListener("hashchange", route);
   if(APP_URL.indexOf("https://") === 0) load();
   route();
@@ -303,11 +330,119 @@
     "자기 전에 이불 덮고 드라마 한 편 같이 보기.",
     "올해 가기 전에 같이 하고 싶은 일 세 가지 적어 보기."
   ];
+  var WORDS = [ // "단어|뜻|예문|해석" 하루 5개씩, 20일마다 처음으로 돌아갑니다.
+    "achieve|이루다, 해내다|She achieved her goal.|그녀는 목표를 이루었다.",
+    "common|흔한, 공통의|It is a common mistake.|그것은 흔한 실수다.",
+    "enough|충분한|We have enough time.|우리는 시간이 충분하다.",
+    "healthy|건강한|Eat healthy food.|건강한 음식을 먹어라.",
+    "perfect|완벽한|Nobody is perfect.|완벽한 사람은 없다.",
+    "advice|조언|Thank you for your advice.|조언해 줘서 고마워.",
+    "communicate|의사소통하다|We communicate by email.|우리는 이메일로 소통한다.",
+    "environment|환경|We should protect the environment.|우리는 환경을 보호해야 한다.",
+    "honest|정직한|He is an honest student.|그는 정직한 학생이다.",
+    "perhaps|아마도|Perhaps it will rain tomorrow.|아마 내일 비가 올 거야.",
+    "afraid|두려워하는|Don't be afraid of mistakes.|실수를 두려워하지 마.",
+    "compare|비교하다|Compare the two pictures.|두 그림을 비교해 보아라.",
+    "especially|특히|I love fruit, especially apples.|나는 과일, 특히 사과를 좋아한다.",
+    "hurt|다치게 하다, 아프다|My leg hurts.|다리가 아파.",
+    "practice|연습하다, 연습|I practice the piano every day.|나는 매일 피아노를 연습한다.",
+    "agree|동의하다|I agree with you.|나는 네 말에 동의해.",
+    "complete|완성하다, 완전한|I completed my homework.|나는 숙제를 다 끝냈다.",
+    "exactly|정확히|That is exactly what I want.|그게 바로 내가 원하는 거야.",
+    "imagine|상상하다|Imagine life without phones.|전화기 없는 삶을 상상해 봐.",
+    "prefer|더 좋아하다|I prefer tea to coffee.|나는 커피보다 차를 더 좋아한다.",
+    "allow|허락하다|My mom allowed me to go.|엄마가 가도 된다고 하셨다.",
+    "confident|자신감 있는|She looks confident today.|그녀는 오늘 자신감 있어 보인다.",
+    "example|예, 본보기|Can you give me an example?|예를 하나 들어 줄래?",
+    "important|중요한|Sleep is important for teens.|잠은 십 대에게 중요하다.",
+    "prepare|준비하다|I prepared for the test.|나는 시험을 준비했다.",
+    "ancient|고대의, 아주 오래된|We saw an ancient temple.|우리는 아주 오래된 절을 보았다.",
+    "continue|계속하다|Please continue your story.|이야기를 계속해 줘.",
+    "excited|신이 난, 들뜬|I'm excited about the trip.|나는 여행 때문에 신이 난다.",
+    "improve|나아지다, 향상시키다|My English is improving.|내 영어가 나아지고 있다.",
+    "promise|약속하다, 약속|I promise to call you.|전화하겠다고 약속할게.",
+    "appear|나타나다, ~처럼 보이다|A rainbow appeared in the sky.|하늘에 무지개가 나타났다.",
+    "create|만들어 내다|He created a new game.|그는 새로운 게임을 만들었다.",
+    "exercise|운동하다, 운동|I exercise every morning.|나는 매일 아침 운동한다.",
+    "increase|늘다, 늘리다|The number of visitors increased.|방문객 수가 늘었다.",
+    "protect|보호하다|A helmet protects your head.|헬멧은 머리를 보호한다.",
+    "appreciate|고마워하다|I appreciate your help.|도와줘서 고마워.",
+    "culture|문화|I want to learn about Korean culture.|나는 한국 문화를 배우고 싶다.",
+    "expect|기대하다, 예상하다|I didn't expect this gift.|이 선물은 예상하지 못했어.",
+    "instead|대신에|Let's walk instead.|대신 걸어가자.",
+    "proud|자랑스러워하는|I'm proud of you.|나는 네가 자랑스러워.",
+    "attend|참석하다, 다니다|I attend a middle school.|나는 중학교에 다닌다.",
+    "curious|궁금해하는, 호기심 많은|I'm curious about space.|나는 우주가 궁금하다.",
+    "experience|경험|It was a great experience.|그것은 멋진 경험이었다.",
+    "invite|초대하다|She invited me to the party.|그녀가 나를 파티에 초대했다.",
+    "realize|깨닫다|I realized my mistake.|나는 내 실수를 깨달았다.",
+    "avoid|피하다|Avoid eating too much sugar.|설탕을 너무 많이 먹는 것을 피해라.",
+    "decide|결정하다|I decided to join the club.|나는 그 동아리에 들기로 결정했다.",
+    "explain|설명하다|Can you explain it again?|다시 설명해 줄래?",
+    "journey|여행, 여정|It was a long journey.|긴 여정이었다.",
+    "receive|받다|I received a letter.|나는 편지를 받았다.",
+    "believe|믿다|I believe in myself.|나는 나 자신을 믿는다.",
+    "delicious|아주 맛있는|The soup was delicious.|그 수프는 아주 맛있었다.",
+    "express|표현하다|Express your feelings in words.|감정을 말로 표현해 봐.",
+    "knowledge|지식|Books give us knowledge.|책은 우리에게 지식을 준다.",
+    "recommend|추천하다|Can you recommend a book?|책 한 권 추천해 줄래?",
+    "borrow|빌리다|Can I borrow your pen?|펜 좀 빌려도 될까?",
+    "describe|묘사하다, 설명하다|Describe your best friend.|너의 가장 친한 친구를 설명해 봐.",
+    "famous|유명한|Yeosu is famous for its night sea.|여수는 밤바다로 유명하다.",
+    "language|언어|Music is a common language.|음악은 공통의 언어다.",
+    "remember|기억하다|Remember to bring your umbrella.|우산 가져오는 것을 기억해.",
+    "brave|용감한|The brave boy saved a dog.|용감한 소년이 개를 구했다.",
+    "develop|발전시키다, 개발하다|They developed a new app.|그들은 새 앱을 개발했다.",
+    "favorite|가장 좋아하는|What is your favorite song?|가장 좋아하는 노래가 뭐야?",
+    "lonely|외로운|I sometimes feel lonely.|나는 가끔 외롭다.",
+    "respect|존중하다|We should respect each other.|우리는 서로 존중해야 한다.",
+    "careful|조심하는|Be careful with the glass.|유리잔을 조심해.",
+    "difference|차이|What is the difference?|차이가 뭐야?",
+    "focus|집중하다|Focus on one thing.|한 가지에 집중해.",
+    "memory|기억, 추억|We made good memories.|우리는 좋은 추억을 만들었다.",
+    "responsible|책임이 있는|You are responsible for your pet.|네 반려동물은 네가 책임져야 해.",
+    "cause|원인, 일으키다|Stress can cause headaches.|스트레스는 두통을 일으킬 수 있다.",
+    "difficult|어려운|The test was difficult.|시험이 어려웠다.",
+    "foreign|외국의|She speaks two foreign languages.|그녀는 외국어 두 개를 한다.",
+    "moment|순간|Wait a moment, please.|잠깐만 기다려 주세요.",
+    "share|나누다, 함께 쓰다|Let's share this cake.|이 케이크 나눠 먹자.",
+    "celebrate|축하하다, 기념하다|We celebrated her birthday.|우리는 그녀의 생일을 축하했다.",
+    "disappoint|실망시키다|I don't want to disappoint you.|너를 실망시키고 싶지 않아.",
+    "forgive|용서하다|Please forgive me.|나를 용서해 줘.",
+    "necessary|필요한|Water is necessary for life.|물은 생명에 필요하다.",
+    "solve|해결하다, 풀다|I solved the problem.|나는 그 문제를 풀었다.",
+    "challenge|도전|I like a new challenge.|나는 새로운 도전을 좋아한다.",
+    "discover|발견하다|He discovered a small cave.|그는 작은 동굴을 발견했다.",
+    "furniture|가구|We bought new furniture.|우리는 새 가구를 샀다.",
+    "notice|알아차리다|I noticed her new shoes.|나는 그녀의 새 신발을 알아챘다.",
+    "special|특별한|Today is a special day.|오늘은 특별한 날이다.",
+    "choice|선택|You made a good choice.|너는 좋은 선택을 했어.",
+    "discuss|~에 대해 의논하다|Let's discuss the problem.|그 문제에 대해 의논하자.",
+    "future|미래|What is your dream for the future?|미래의 꿈이 뭐야?",
+    "opinion|의견|What is your opinion?|네 의견은 어때?",
+    "succeed|성공하다|You can succeed if you try.|노력하면 성공할 수 있어.",
+    "collect|모으다|He collects old coins.|그는 옛날 동전을 모은다.",
+    "effort|노력|Your effort was great.|네 노력은 훌륭했어.",
+    "gather|모이다, 모으다|People gathered in the park.|사람들이 공원에 모였다.",
+    "opportunity|기회|Don't miss this opportunity.|이 기회를 놓치지 마.",
+    "support|지지하다, 돕다|My family always supports me.|우리 가족은 항상 나를 응원한다.",
+    "comfortable|편안한|This chair is comfortable.|이 의자는 편안하다.",
+    "encourage|격려하다|My teacher encouraged me.|선생님이 나를 격려해 주셨다.",
+    "habit|습관|Reading is a good habit.|독서는 좋은 습관이다.",
+    "patient|참을성 있는, 환자|Be patient with your friends.|친구들에게 참을성을 가져라.",
+    "surprise|놀라게 하다, 놀라움|The news surprised everyone.|그 소식은 모두를 놀라게 했다."
+  ];
   function ask(i){ var q = ASKS[i % ASKS.length]; $("q-girl").textContent = q[0]; $("q-mom").textContent = q[1] }
   function loadStory(today){
     var d = toDate(today), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5), h = HEARTS[n % HEARTS.length], k = n;
     $("h-girl").textContent = h[0]; $("h-mom").textContent = h[1];
     $("together").textContent = TOGETHER[n % TOGETHER.length];
+    var from = n * 5 % WORDS.length;
+    $("words").replaceChildren.apply($("words"), WORDS.slice(from, from + 5).map(function(x){
+      var w = x.split("|"), row = el("div"), b = el("b", w[0]), ex = el("small", w[2]);
+      b.lang = ex.lang = "en"; row.append(b, el("em", w[1]), ex, el("small", w[3]));
+      return wrapLi(row);
+    }));
     ask(k); $("q-next").onclick = function(){ ask(++k) };
   }
 
