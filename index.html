@@ -243,6 +243,7 @@
     show("loading"); clearTimeout(timer);
     timer = setTimeout(function(){ timer = 0; app = null; show("slow") }, 15000);
     app.win.postMessage({fam:"open", role:role}, app.origin);
+    if(role === "mom"){ tellPush(); swSay("seen") }
   }
   window.addEventListener("message", function(e){
     if(!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(e.origin)) return;
@@ -254,6 +255,7 @@
       if(fam === "exit") goHome();
     }
     if(fam === "in" && role) offerInstall();
+    if(fam === "push" && role === "mom" && app && e.source === app.win) askPush(String(e.data.key));
     if(fam !== "ready") return;
     clearTimeout(timer); timer = 0;
     var first = !app; app = {win:e.source, origin:e.origin};
@@ -622,6 +624,47 @@
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) loadHome() });
   window.addEventListener("online", function(){ shown = null; wxAt = 0; loadHome() });
 
+  // ▼ 엄마 앱 알림 (받는 부분은 sw.js에 있습니다)
+  var pushKey = "";
+  function swSay(m){ if("serviceWorker" in navigator) navigator.serviceWorker.ready.then(function(r){ r.active.postMessage(m) }) }
+  function pushState(){
+    if(!("PushManager" in window && "Notification" in window)) return Promise.resolve({st: toChrome || (ios && !standalone()) ? "install" : "no"});
+    if(Notification.permission === "denied") return Promise.resolve({st:"denied"});
+    return navigator.serviceWorker.ready.then(function(r){ return r.pushManager.getSubscription() }).then(function(s){ return s ? {st:"on", ep:s.endpoint} : {st:"off"} });
+  }
+  function tellPush(save){
+    return pushState().then(function(p){ if(role === "mom" && app) app.win.postMessage({fam:"push", st:p.st, ep:p.ep, save:!!save}, app.origin) }).catch(function(){});
+  }
+  function pushSheet(title, text, list, ok){
+    $("s-title").textContent = title; $("s-text").textContent = text; steps(list || []);
+    $("s-ok").classList.toggle("hidden", !ok); $("s-ok").disabled = false; $("s-ok").textContent = ok || ""; $("s-ok").onclick = allowPush;
+    $("sheet").classList.remove("hidden"); $("dim").classList.remove("hidden");
+  }
+  function pushDenied(){ pushSheet("알림이 막혀 있어요", "휴대폰에서 이 앱의 알림을 허용한 뒤 다시 눌러 주세요.", ["휴대폰 설정에서 '알림'을 열고","'성장 다이어리'(없으면 Chrome)의 알림을 켜 주세요"]) }
+  function askPush(key){
+    pushKey = key;
+    pushState().then(function(p){
+      if(p.st === "install") return openSheet(); // 아이폰은 홈 화면에 추가한 앱에서만, 카카오톡 등에서는 크롬으로 옮겨야 알림을 켤 수 있습니다.
+      if(p.st === "no") return pushSheet("알림을 쓸 수 없어요", "이 브라우저에는 알림 기능이 없어요. 크롬으로 열어 주세요.");
+      if(p.st === "denied") return pushDenied();
+      pushSheet("앱 알림 켜기", "진효가 할 일을 끝내면 이 휴대폰에 알림이 오고, 앱 아이콘에도 표시돼요. 다음에 나오는 창에서 '허용'을 눌러 주세요.", [], "알림 켜기");
+    });
+  }
+  function allowPush(){
+    $("s-ok").disabled = true; $("s-ok").textContent = "켜는 중";
+    Notification.requestPermission().then(function(p){
+      if(p === "denied") return pushDenied();
+      if(p !== "granted") return closeSheet();
+      return navigator.serviceWorker.ready.then(function(r){
+        var opt = {userVisibleOnly:true, applicationServerKey:Uint8Array.from(atob(pushKey.replace(/-/g,"+").replace(/_/g,"/")), function(c){ return c.charCodeAt(0) })};
+        return r.pushManager.subscribe(opt).catch(function(e){ // 예전 키로 켜 둔 알림이 있으면 지우고 다시 켭니다.
+          return r.pushManager.getSubscription().then(function(s){ if(!s) throw e; return s.unsubscribe().then(function(){ return r.pushManager.subscribe(opt) }) });
+        });
+      }).then(function(){ closeSheet(); swSay("test"); return tellPush(true) });
+    }).catch(function(){ pushSheet("알림을 켜지 못했어요", "인터넷 연결을 확인하고 다시 눌러 주세요.", [], "다시 켜기") });
+  }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && role === "mom") swSay("seen") });
+
   // ▼ 홈 화면에 추가 안내
   var ua = navigator.userAgent, deferred = null;
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -638,17 +681,18 @@
     deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; refreshBtn(); closeSheet() });
   }
   function openSheet(){
+    $("s-ok").onclick = install; $("s-ok").disabled = false;
     $("s-ok").classList.toggle("hidden", !deferred && !toChrome);
     $("s-ok").textContent = toChrome ? "크롬에서 설치" : "설치";
     if(toChrome){ $("s-title").textContent = "앱처럼 쓰세요"; $("s-text").textContent = "버튼을 누르면 크롬이 열려요. 크롬에서 '설치'를 한 번 더 눌러 주세요."; steps([]); }
     else if(deferred){ $("s-title").textContent = "앱처럼 쓰세요"; $("s-text").textContent = "홈 화면에 아이콘이 생겨 한 번에 열려요."; steps([]); }
-    else if(inApp){ $("s-text").textContent = "카카오톡 같은 앱 안에서는 추가가 안 돼요. Chrome이나 Safari로 열어 주세요."; steps(["오른쪽 위 메뉴(⋮ 또는 …)를 누르고","'다른 브라우저로 열기'를 고르세요"]); }
-    else if(ios){ $("s-text").textContent = "아이폰은 설치 창이 따로 없어요. Chrome이나 Safari에서 두 번만 누르면 돼요."; steps(["공유 버튼(네모에 위 화살표)을 누르고","'홈 화면에 추가'를 고르세요"]); }
-    else { $("s-text").textContent = "이미 설치했다면 홈 화면의 '성장 다이어리'를 눌러 주세요. 아직이라면 메뉴에서 설치할 수 있어요."; steps(["오른쪽 위 메뉴(⋮)를 누르고","'홈 화면에 추가' 또는 '앱 설치'를 고르세요"]); }
+    else if(inApp){ $("s-title").textContent = "홈 화면에 추가하는 방법"; $("s-text").textContent = "카카오톡 같은 앱 안에서는 추가가 안 돼요. Chrome이나 Safari로 열어 주세요."; steps(["오른쪽 위 메뉴(⋮ 또는 …)를 누르고","'다른 브라우저로 열기'를 고르세요"]); }
+    else if(ios){ $("s-title").textContent = "홈 화면에 추가하는 방법"; $("s-text").textContent = "아이폰은 설치 창이 따로 없어요. Chrome이나 Safari에서 두 번만 누르면 돼요."; steps(["공유 버튼(네모에 위 화살표)을 누르고","'홈 화면에 추가'를 고르세요"]); }
+    else { $("s-title").textContent = "홈 화면에 추가하는 방법"; $("s-text").textContent = "이미 설치했다면 홈 화면의 '성장 다이어리'를 눌러 주세요. 아직이라면 메뉴에서 설치할 수 있어요."; steps(["오른쪽 위 메뉴(⋮)를 누르고","'홈 화면에 추가' 또는 '앱 설치'를 고르세요"]); }
     $("sheet").classList.remove("hidden"); $("dim").classList.remove("hidden");
   }
   function refreshBtn(){ $("ibtn").classList.toggle("hidden", standalone() || !(deferred || mobile)) }
-  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; refreshBtn(); if(!$("sheet").classList.contains("hidden")) openSheet() });
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; refreshBtn(); if(!$("sheet").classList.contains("hidden") && $("s-ok").onclick === install) openSheet() });
   window.addEventListener("appinstalled", function(){ deferred = null; refreshBtn(); closeSheet() });
   // 이 휴대폰에서 다이어리에 처음 들어갔을 때 한 번만 설치 안내를 띄웁니다.
   function offerInstall(){
@@ -657,7 +701,7 @@
   }
   // 다른 앱에서 크롬으로 넘어온 경우 안내를 띄우고, 크롬이 준비되면 '설치' 버튼이 나타납니다. (설치는 직접 눌러야 시작돼서 자동으로는 못 합니다)
   if(/[?&]install=1/.test(location.search) && !standalone()){ history.replaceState(history.state, "", location.pathname+location.hash); setTimeout(openSheet, 1500) }
-  $("ibtn").onclick = install; $("s-ok").onclick = install;
+  $("ibtn").onclick = install;
   $("s-no").onclick = closeSheet; $("dim").onclick = closeSheet;
   refreshBtn();
 </script>
