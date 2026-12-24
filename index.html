@@ -49,9 +49,9 @@
   .page{max-width:1080px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
   .top{position:relative;height:250px;margin-bottom:14px;border-radius:20px;overflow:hidden}
   .top img{width:100%;height:100%;object-fit:cover;object-position:78% 62%;display:block}
-  .top div{position:absolute;inset:0;padding:18px 20px;background:linear-gradient(180deg,rgba(255,247,235,.88),rgba(255,247,235,0) 58%)}
+  .top div{position:absolute;inset:0;padding:18px 20px;background:linear-gradient(105deg,rgba(255,247,235,.88),rgba(255,247,235,0) 70%)}
   .top h1{margin:0;font:700 34px/1.1 Gaegu,"Gowun Dodum",sans-serif}
-  .top p{margin:4px 0 0;font-size:15px;color:#4a3a30}
+  .top p{margin:4px 0 0;font:700 22px/1.2 Gaegu,"Gowun Dodum",sans-serif;color:#2a2f3a}
   .grid,.col{display:grid;gap:14px;align-content:start;min-width:0}
   .us{order:-1}
   .card{min-width:0;background:rgba(255,255,255,.9);border-radius:20px;padding:18px}
@@ -96,13 +96,52 @@
   .foot{margin:18px 4px 0;font-size:12px;line-height:1.6;text-align:center;color:#4b5563}
   .bar{position:fixed;top:0;left:0;right:0;z-index:6;background:#fff;border-bottom:1px solid #f3d3c6;padding:env(safe-area-inset-top) 6px 0}
   .bar button{min-height:44px;background:none;color:#a03d2b;font-weight:600}
-  @media (min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.us{order:0}.page{padding-top:28px}.top{height:430px}.top img{object-position:50% 72%}.top div{padding:30px 34px;background:linear-gradient(105deg,rgba(255,247,235,.85),rgba(255,247,235,0) 45%)}.top h1{font-size:60px}.top p{font-size:18px}.us .card{padding:22px}.talk{padding:16px 20px}}
+  /* 날씨 */
+  #sky{position:absolute;inset:0;overflow:hidden}
+  #sky i{position:absolute;display:block}
+  .top .now{font-size:20px}
+  .top.dark div{color:#fff;background:linear-gradient(180deg,rgba(30,40,62,.72),rgba(30,40,62,0) 62%)}
+  .top.dark p{color:#fff}
+  .top.rain #sky{background:rgba(58,76,102,.42)}
+  .top.snow #sky{background:rgba(120,140,170,.3)}
+  .top.cloud #sky{background:rgba(110,120,135,.22)}
+  .top.fog #sky{background:linear-gradient(180deg,rgba(240,240,238,.85),rgba(240,240,238,.45))}
+  .top.night #sky{background:rgba(24,34,66,.55)}
+  #sky .sun{left:58%;top:-105px;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0 16%,rgba(255,226,130,.75) 24%,rgba(255,214,110,.28) 48%,transparent 70%);animation:glow 6s ease-in-out infinite alternate}
+  #sky .ray{left:58%;top:30px;width:70px;height:130%;margin-left:-35px;transform-origin:50% 0;transform:rotate(var(--a));background:linear-gradient(180deg,rgba(255,240,180,.5),transparent 80%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);animation:ray 7s ease-in-out infinite alternate}
+  #sky .moon{left:52%;top:50px;width:32px;height:32px;border-radius:50%;box-shadow:inset -9px -4px 0 0 #fff3c4}
+  #sky .star{width:3px;height:3px;border-radius:50%;background:#fff;animation:glow 3s ease-in-out infinite alternate}
+  #sky .puffs{inset:0;-webkit-mask-image:linear-gradient(90deg,#000 50%,transparent 64%);mask-image:linear-gradient(90deg,#000 50%,transparent 64%)}
+  #sky .puff{width:190px;height:54px;border-radius:60px;background:#fff;opacity:.8;filter:blur(7px);animation:drift linear infinite}
+  #sky .puff::before,#sky .puff::after{content:"";position:absolute;left:28px;top:-24px;width:72px;height:66px;border-radius:50%;background:inherit}
+  #sky .puff::after{left:78px;top:-38px;width:84px;height:84px}
+  #sky .drop{top:-30px;width:2px;height:24px;border-radius:2px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.85));animation:fall linear infinite}
+  #sky .flake{top:-12px;border-radius:50%;background:#fff;animation:snow linear infinite}
+  @keyframes glow{from{opacity:.65}to{opacity:1}}
+  @keyframes ray{from{opacity:.25}to{opacity:.8}}
+  @keyframes drift{from{transform:translateX(-240px)}to{transform:translateX(760px)}}
+  @keyframes fall{to{transform:translate(-40px,500px)}}
+  @keyframes snow{50%{transform:translate(18px,230px)}to{transform:translate(-8px,460px)}}
+  @media (prefers-reduced-motion:reduce){#sky i{animation-play-state:paused!important}}
+  .wx{display:flex;align-items:center;gap:14px}
+  .wx svg{flex:none;width:76px;height:76px}
+  .wx strong{display:block;font:700 44px/1 Gaegu,"Gowun Dodum",sans-serif}
+  .wx span{font-size:15px;line-height:1.6}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center}
+  .facts div{padding:9px 4px;border-radius:12px;background:#faeee6}
+  .facts dt{font-size:12px;color:#4b5563}
+  .facts dd{margin:2px 0 0;font-size:15px;font-weight:700}
+  .hours{display:grid;grid-template-columns:repeat(5,1fr);margin:0;padding:0;list-style:none;text-align:center;font-size:14px;line-height:1.5}
+  .hours svg{display:block;width:32px;height:32px;margin:2px auto}
+  .hours small{display:block;font-size:12px;color:#4b5563}
+  .tip{margin:12px 0 0;font:700 22px/1.4 Gaegu,"Gowun Dodum",sans-serif;word-break:keep-all}
+  @media (min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.us{order:0}.page{padding-top:28px}.top{height:430px}.top img{object-position:50% 72%}.top div{padding:30px 34px;background:linear-gradient(105deg,rgba(255,247,235,.85),rgba(255,247,235,0) 45%)}.top h1{font-size:60px}.top p{margin-top:8px;font-size:32px}.top .now{margin-top:4px;font-size:28px}#sky .moon{left:56%;top:24px;width:52px;height:52px;box-shadow:inset -14px -6px 0 0 #fff3c4}.top.dark div{background:linear-gradient(105deg,rgba(30,40,62,.72),rgba(30,40,62,0) 55%)}.us .card{padding:22px}.talk{padding:16px 20px}}
 </style>
 </head>
 <body>
 <main id="home">
   <div class="page">
-    <header class="top"><img src="hero.webp" width="2000" height="1125" alt="들판 오솔길 앞 나무 마루에 나란히 놓인 큰 코랄색 가방과 작은 노란색 가방, 두 켤레의 운동화"><div><h1>성장 다이어리</h1><p id="today"></p></div></header>
+    <header id="top" class="top"><img src="hero.webp" width="2000" height="1125" alt="들판 오솔길 앞 나무 마루에 나란히 놓인 큰 코랄색 가방과 작은 노란색 가방, 두 켤레의 운동화"><span id="sky" aria-hidden="true"></span><div><h1>성장 다이어리</h1><p id="today"></p><p id="w-now" class="now"></p></div></header>
     <div class="grid">
      <div class="col">
       <section class="card">
@@ -133,6 +172,10 @@
         </div>
       </section>
       <section class="card">
+        <div class="head"><h2>오늘 날씨</h2><small>여수 여양중학교 근처</small></div>
+        <div id="w-body"><p class="note">날씨를 불러오는 중이에요…</p></div>
+      </section>
+      <section class="card">
         <div class="head"><h2>말하지 못한 마음</h2></div>
         <p class="talk girl"><small>딸의 마음</small><span id="h-girl"></span></p>
         <p class="talk mom"><small>엄마의 마음</small><span id="h-mom"></span></p>
@@ -151,7 +194,7 @@
      </div>
     </div>
     <button id="ibtn" type="button" class="hidden">홈 화면에 추가</button>
-    <p class="foot">급식·학사일정: 나이스 교육정보 개방 포털 / 소식: 여양중학교, 전남광주교육통<span id="updated"></span></p>
+    <p class="foot">날씨: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 예보 / 급식·학사일정: 나이스 교육정보 개방 포털 / 소식: 여양중학교, 전남광주교육통<span id="updated"></span></p>
   </div>
 </main>
 <nav id="bar" class="bar hidden"><button id="back" type="button">← 메인으로</button></nav>
@@ -336,15 +379,87 @@
       $("updated").textContent = " / 학교 소식 확인: "+md(u)+" "+u.slice(11,16);
     }).catch(function(){ ["n-school","n-edu","n-schedule"].forEach(function(id){ note(id, "불러오지 못했어요. 잠시 뒤 다시 열어 주세요.") }) });
   }
+  // ▼ 날씨 (여양중학교 근처 좌표의 예보 모델 값이라 기상청 발표와 조금 다를 수 있습니다)
+  var WX = {0:["맑음","sun"],1:["대체로 맑음","sun"],2:["구름 조금","part"],3:["흐림","cloud"],45:["안개","fog"],48:["안개","fog"],
+    51:["이슬비","rain"],53:["이슬비","rain"],55:["이슬비","rain"],56:["어는 비","rain"],57:["어는 비","rain"],61:["약한 비","rain"],63:["비","rain"],65:["강한 비","rain"],66:["어는 비","rain"],67:["어는 비","rain"],
+    71:["약한 눈","snow"],73:["눈","snow"],75:["많은 눈","snow"],77:["싸락눈","snow"],80:["소나기","rain"],81:["소나기","rain"],82:["강한 소나기","rain"],85:["소낙눈","snow"],86:["소낙눈","snow"],95:["천둥 번개","rain"],96:["천둥 번개","rain"],99:["천둥 번개","rain"]};
+  function wx(code){ return WX[code] || ["흐림","cloud"] }
+  function wxIcon(kind, day){
+    var orb = day ? '<circle cx="24" cy="24" r="10" fill="#f7b733"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.5 10.5l3.6 3.6M33.9 33.9l3.6 3.6M37.5 10.5l-3.6 3.6M14.1 33.9l-3.6 3.6" stroke="#f7b733" stroke-width="3" stroke-linecap="round"/>' : '<path d="M30 8a16 16 0 1 0 10 25A14 14 0 0 1 30 8z" fill="#e9b949"/>';
+    var cloud = function(c, y){ return '<path transform="translate(0 '+y+')" d="M14 36a8 8 0 0 1 0-16 11 11 0 0 1 21-1 8.5 8.5 0 0 1 0 17z" fill="'+c+'"/>' };
+    var body = kind === "sun" ? orb : kind === "part" ? '<g transform="translate(14 -4) scale(.75)">'+orb+'</g>'+cloud("#c9d3df", 3) : kind === "cloud" ? cloud("#a9b6c6", 0)
+      : kind === "fog" ? '<path d="M8 16h32M12 24h28M8 32h30" stroke="#a9b6c6" stroke-width="4" stroke-linecap="round"/>'
+      : kind === "rain" ? cloud("#93a5bb", -6)+'<path d="M16 35l-2 7M25 35l-2 7M34 35l-2 7" stroke="#4a86c5" stroke-width="3" stroke-linecap="round"/>'
+      : cloud("#b7c4d4", -6)+'<g fill="#6fa3d6"><circle cx="15" cy="37" r="2.5"/><circle cx="24" cy="42" r="2.5"/><circle cx="33" cy="37" r="2.5"/></g>';
+    return '<svg viewBox="0 0 48 48" aria-hidden="true">'+body+'</svg>';
+  }
+  function drawSky(kind, day){
+    var sky = $("sky"), rnd = function(a, b){ return a + Math.random()*(b-a) };
+    var add = function(box, cls, n, style){ for(var i = 0; i < n; i++){ var e = el("i", "", cls); e.style.cssText = style ? style(i) : ""; box.append(e) } };
+    $("top").className = "top "+(kind === "part" ? "" : kind)+(day ? "" : " night")+(!day || kind === "rain" ? " dark" : "");
+    sky.replaceChildren();
+    if(kind === "sun" || kind === "part"){
+      if(day){ add(sky, "ray", 5, function(i){ return "--a:"+(i*26-52)+"deg;animation-delay:-"+i*1.7+"s" }); add(sky, "sun", 1) }
+      else { add(sky, "star", 26, function(){ return "left:"+rnd(2,64)+"%;top:"+rnd(3,38)+"%;animation-delay:-"+rnd(0,3)+"s" }); add(sky, "moon", 1) }
+    }
+    if(kind === "part" || kind === "cloud"){
+      var box = el("i", "", "puffs"); sky.append(box);
+      add(box, "puff", kind === "part" ? 2 : 5, function(i){ var t = rnd(50,80); return "top:"+(5+i%3*6)+"%;animation-duration:"+t+"s;animation-delay:-"+t*(i+.5)/(kind === "part" ? 2 : 5)+"s" });
+    }
+    if(kind === "rain") add(sky, "drop", 130, function(){ return "left:"+rnd(0,106)+"%;animation-duration:"+rnd(.7,1.2)+"s;animation-delay:-"+rnd(0,1.2)+"s" });
+    if(kind === "snow") add(sky, "flake", 90, function(){ var w = rnd(3,9); return "left:"+rnd(0,100)+"%;width:"+w+"px;height:"+w+"px;animation-duration:"+rnd(7,14)+"s;animation-delay:-"+rnd(0,14)+"s" });
+  }
+  function dust(a){ // 환경부 등급 기준. 미세먼지와 초미세먼지 중 나쁜 쪽
+    if(!a || a.pm10 == null || a.pm2_5 == null) return null;
+    var g = function(v, lim){ return lim.filter(function(x){ return v > x }).length };
+    return Math.max(g(Math.round(a.pm10), [30,80,150]), g(Math.round(a.pm2_5), [15,35,75]));
+  }
+  function wxTip(kind, rainP, d, hi, now){
+    if(kind === "snow") return "길이 미끄러울 수 있어. 주머니에서 손 빼고 천천히 걷기.";
+    if(kind === "rain" || rainP >= 60) return "우산 챙겼는지 서로 한 번 물어봐 주기.";
+    if(d >= 2) return "공기가 탁한 날. 마스크 하나씩 챙겨 주기.";
+    if(now <= 5) return "쌀쌀한 날. 목도리 한 번 더 여며 주기.";
+    if(hi >= 30) return "더운 날. 물 한 병씩 챙겨 주기.";
+    return kind === "sun" ? "햇살 좋은 날. 잠깐이라도 같이 걷기." : "구름 구경하기 좋은 날. 하늘 사진 한 장 보내 주기.";
+  }
+  function drawWeather(w, air){
+    var c = w.current, h = w.hourly, D = w.daily, k = wx(c.weather_code), t = Math.round(c.temperature_2m), d = dust(air), hour = c.time.slice(0,13);
+    var rest = h.time.map(function(_, i){ return i }).filter(function(i){ return h.time[i].slice(0,13) >= hour });
+    var rainP = Math.max.apply(null, rest.filter(function(i){ return h.time[i].slice(0,10) === hour.slice(0,10) }).map(function(i){ return h.precipitation_probability[i] || 0 }));
+    var deg = function(v){ return Math.round(v)+"°" };
+    $("w-now").textContent = k[0]+" "+t+"°";
+    drawSky(k[1], c.is_day === 1);
+    var facts = [["최고 / 최저", deg(D.temperature_2m_max[0])+" / "+deg(D.temperature_2m_min[0])], ["비·눈 올 확률", rainP+"%"], ["미세먼지", d === null ? "정보 없음" : ["좋음","보통","나쁨","매우 나쁨"][d]]];
+    // 아래 값은 모두 숫자나 위 표의 고정 문구입니다.
+    $("w-body").innerHTML = '<div class="wx">'+wxIcon(k[1], c.is_day === 1)+'<span><strong>'+t+'°</strong>'+k[0]+', 체감 '+deg(c.apparent_temperature)+'</span></div>'+
+      '<dl class="facts">'+facts.map(function(f){ return '<div><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>' }).join("")+'</dl>'+
+      '<ul class="hours">'+[3,6,9,12,15].map(function(n){ var i = rest[n], x = wx(h.weather_code[i]); return '<li>'+(+h.time[i].slice(11,13))+'시'+wxIcon(x[1], h.is_day[i] === 1)+'<b>'+deg(h.temperature_2m[i])+'</b><small>'+x[0]+'</small></li>' }).join("")+'</ul>'+
+      '<p class="kcal">내일은 '+wx(D.weather_code[1])[0]+', '+deg(D.temperature_2m_min[1])+' ~ '+deg(D.temperature_2m_max[1])+'</p>'+
+      '<p class="tip">'+wxTip(k[1], rainP, d, D.temperature_2m_max[0], t)+'</p>';
+  }
+  var wxAt = 0;
+  function loadWeather(){
+    if(document.hidden || Date.now() - wxAt < 20*6e4) return; wxAt = Date.now();
+    var at = "latitude=34.80&longitude=127.63&timezone=Asia%2FSeoul";
+    Promise.all([
+      getJson("https://api.open-meteo.com/v1/forecast?"+at+"&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3"),
+      getJson("https://air-quality-api.open-meteo.com/v1/air-quality?"+at+"&current=pm10,pm2_5").catch(function(){ return {} })
+    ]).then(function(r){ drawWeather(r[0], r[1].current) }).catch(function(){
+      wxAt = 0; if(!$("w-now").textContent) note("w-body", "날씨를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.");
+    });
+  }
+  setInterval(loadWeather, 30*6e4);
+
   var shown;
   function loadHome(){
+    loadWeather();
     var today = iso(new Date()); if(shown === today) return; shown = today;
     $("today").textContent = md(today); loadStory(today); loadMeals(today); loadNews(today);
   }
   loadHome();
   // 앱을 켜 둔 채 날짜가 바뀌면 다시 불러옵니다.
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) loadHome() });
-  window.addEventListener("online", function(){ shown = null; loadHome() });
+  window.addEventListener("online", function(){ shown = null; wxAt = 0; loadHome() });
 
   // ▼ 홈 화면에 추가 안내
   var ua = navigator.userAgent, deferred = null;
