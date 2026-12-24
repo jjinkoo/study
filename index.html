@@ -99,7 +99,6 @@
   /* 날씨 */
   #sky{position:absolute;inset:0;overflow:hidden}
   #sky i{position:absolute;display:block}
-  .top .now{font-size:20px}
   .top.dark div{color:#fff;background:linear-gradient(180deg,rgba(30,40,62,.72),rgba(30,40,62,0) 62%)}
   .top.dark p{color:#fff}
   .top.rain #sky{background:rgba(58,76,102,.42)}
@@ -123,25 +122,18 @@
   @keyframes fall{to{transform:translate(-40px,500px)}}
   @keyframes snow{50%{transform:translate(18px,230px)}to{transform:translate(-8px,460px)}}
   @media (prefers-reduced-motion:reduce){#sky i{animation-play-state:paused!important}}
-  .wx{display:flex;align-items:center;gap:14px}
-  .wx svg{flex:none;width:76px;height:76px}
-  .wx strong{display:block;font:700 44px/1 Gaegu,"Gowun Dodum",sans-serif}
-  .wx span{font-size:15px;line-height:1.6}
-  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center}
-  .facts div{padding:9px 4px;border-radius:12px;background:#faeee6}
-  .facts dt{font-size:12px;color:#4b5563}
-  .facts dd{margin:2px 0 0;font-size:15px;font-weight:700}
-  .hours{display:grid;grid-template-columns:repeat(5,1fr);margin:0;padding:0;list-style:none;text-align:center;font-size:14px;line-height:1.5}
-  .hours svg{display:block;width:32px;height:32px;margin:2px auto}
-  .hours small{display:block;font-size:12px;color:#4b5563}
-  .tip{margin:12px 0 0;font:700 22px/1.4 Gaegu,"Gowun Dodum",sans-serif;word-break:keep-all}
-  @media (min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.us{order:0}.page{padding-top:28px}.top{height:430px}.top img{object-position:50% 72%}.top div{padding:30px 34px;background:linear-gradient(105deg,rgba(255,247,235,.85),rgba(255,247,235,0) 45%)}.top h1{font-size:60px}.top p{margin-top:8px;font-size:32px}.top .now{margin-top:4px;font-size:28px}#sky .moon{left:56%;top:24px;width:52px;height:52px;box-shadow:inset -14px -6px 0 0 #fff3c4}.top.dark div{background:linear-gradient(105deg,rgba(30,40,62,.72),rgba(30,40,62,0) 55%)}.us .card{padding:22px}.talk{padding:16px 20px}}
+  .wx{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px 6px 8px;border-radius:14px;background:rgba(255,253,248,.86);color:#2a2f3a;font-size:13px;line-height:1.45}
+  .wx svg{flex:none;width:34px;height:34px}
+  .wx b,.wx small{display:block}
+  .wx b{font-size:15px}
+  .wx small{font-size:12px;color:#4a3a30}
+  @media (min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.us{order:0}.page{padding-top:28px}.top{height:430px}.top img{object-position:50% 72%}.top div{padding:30px 34px;background:linear-gradient(105deg,rgba(255,247,235,.85),rgba(255,247,235,0) 45%)}.top h1{font-size:60px}.top p{margin-top:8px;font-size:32px}#sky .moon{left:56%;top:24px;width:52px;height:52px;box-shadow:inset -14px -6px 0 0 #fff3c4}.top.dark div{background:linear-gradient(105deg,rgba(30,40,62,.72),rgba(30,40,62,0) 55%)}.us .card{padding:22px}.talk{padding:16px 20px}}
 </style>
 </head>
 <body>
 <main id="home">
   <div class="page">
-    <header id="top" class="top"><img src="hero.webp" width="2000" height="1125" alt="들판 오솔길 앞 나무 마루에 나란히 놓인 큰 코랄색 가방과 작은 노란색 가방, 두 켤레의 운동화"><span id="sky" aria-hidden="true"></span><div><h1>성장 다이어리</h1><p id="today"></p><p id="w-now" class="now"></p></div></header>
+    <header id="top" class="top"><img src="hero.webp" width="2000" height="1125" alt="들판 오솔길 앞 나무 마루에 나란히 놓인 큰 코랄색 가방과 작은 노란색 가방, 두 켤레의 운동화"><span id="sky" aria-hidden="true"></span><div><h1>성장 다이어리</h1><p id="today"></p><span id="w-now" class="wx hidden"></span></div></header>
     <div class="grid">
      <div class="col">
       <section class="card">
@@ -170,10 +162,6 @@
           <button type="button" class="role kid" data-role="kid"><svg aria-hidden="true" viewBox="0 0 48 48" width="54" height="54"><path d="M10 25q0-16 14-16t14 16v12q-3 2-6 0V24H16v13q-3 2-6 0z" fill="#2b2420"/><circle cx="24" cy="25.5" r="11.5" fill="#ffdcc8"/><path d="M12.5 23q1-10.5 11.5-10.5T35.5 23q-4-4.5-11.5-5T12.5 23z" fill="#2b2420"/><ellipse cx="16.5" cy="30.5" rx="2.4" ry="1.5" fill="#ff9fb0" opacity=".7"/><ellipse cx="31.5" cy="30.5" rx="2.4" ry="1.5" fill="#ff9fb0" opacity=".7"/><circle cx="19.6" cy="26" r="4" fill="#fff" fill-opacity=".35" stroke="#9a8475" stroke-width="1.3"/><circle cx="28.4" cy="26" r="4" fill="#fff" fill-opacity=".35" stroke="#9a8475" stroke-width="1.3"/><path d="M23.6 25.6h.8" stroke="#9a8475" stroke-width="1.3"/><path d="M18.2 26.4q1.4-1.5 2.8 0M27 26.4q1.4-1.5 2.8 0" stroke="#3b2a24" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M21.2 31.6q2.8 2.4 5.6 0" stroke="#c2566a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>진효<small>오늘 할 일 체크</small></button>
           <button type="button" class="role mom" data-role="mom"><svg aria-hidden="true" viewBox="0 0 48 48" width="54" height="54"><circle cx="24" cy="10" r="5.2" fill="#3a2a24"/><circle cx="24" cy="26" r="11.5" fill="#f8d6be"/><path d="M12.3 26q-.6-12.8 11.7-12.8T35.7 26q-1.6-6-5.2-8.2-3.4 3-13 3.8-3.4 1.6-5.2 4.4z" fill="#3a2a24"/><ellipse cx="16.8" cy="30.5" rx="2.4" ry="1.5" fill="#ff9fb0" opacity=".6"/><ellipse cx="31.2" cy="30.5" rx="2.4" ry="1.5" fill="#ff9fb0" opacity=".6"/><path d="M18.4 26.6q1.5-1.6 3 0M26.6 26.6q1.5-1.6 3 0" stroke="#3b2a24" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M20.8 31.2q3.2 3 6.4 0" stroke="#c2566a" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="12.6" cy="30.2" r="1.2" fill="#e8b84a"/><circle cx="35.4" cy="30.2" r="1.2" fill="#e8b84a"/></svg>진효맘<small>계획 · 확인 · 한마디</small></button>
         </div>
-      </section>
-      <section class="card">
-        <div class="head"><h2>오늘 날씨</h2><small>여수 여양중학교 근처</small></div>
-        <div id="w-body"><p class="note">날씨를 불러오는 중이에요…</p></div>
       </section>
       <section class="card">
         <div class="head"><h2>말하지 못한 마음</h2></div>
@@ -379,7 +367,7 @@
       $("updated").textContent = " / 학교 소식 확인: "+md(u)+" "+u.slice(11,16);
     }).catch(function(){ ["n-school","n-edu","n-schedule"].forEach(function(id){ note(id, "불러오지 못했어요. 잠시 뒤 다시 열어 주세요.") }) });
   }
-  // ▼ 날씨 (여양중학교 근처 좌표의 예보 모델 값이라 기상청 발표와 조금 다를 수 있습니다)
+  // ▼ 날씨 (여수 소라면 좌표의 예보 모델 값이라 기상청 발표와 조금 다를 수 있습니다)
   var WX = {0:["맑음","sun"],1:["대체로 맑음","sun"],2:["구름 조금","part"],3:["흐림","cloud"],45:["안개","fog"],48:["안개","fog"],
     51:["이슬비","rain"],53:["이슬비","rain"],55:["이슬비","rain"],56:["어는 비","rain"],57:["어는 비","rain"],61:["약한 비","rain"],63:["비","rain"],65:["강한 비","rain"],66:["어는 비","rain"],67:["어는 비","rain"],
     71:["약한 눈","snow"],73:["눈","snow"],75:["많은 눈","snow"],77:["싸락눈","snow"],80:["소나기","rain"],81:["소나기","rain"],82:["강한 소나기","rain"],85:["소낙눈","snow"],86:["소낙눈","snow"],95:["천둥 번개","rain"],96:["천둥 번개","rain"],99:["천둥 번개","rain"]};
@@ -414,39 +402,23 @@
     var g = function(v, lim){ return lim.filter(function(x){ return v > x }).length };
     return Math.max(g(Math.round(a.pm10), [30,80,150]), g(Math.round(a.pm2_5), [15,35,75]));
   }
-  function wxTip(kind, rainP, d, hi, now){
-    if(kind === "snow") return "길이 미끄러울 수 있어. 주머니에서 손 빼고 천천히 걷기.";
-    if(kind === "rain" || rainP >= 60) return "우산 챙겼는지 서로 한 번 물어봐 주기.";
-    if(d >= 2) return "공기가 탁한 날. 마스크 하나씩 챙겨 주기.";
-    if(now <= 5) return "쌀쌀한 날. 목도리 한 번 더 여며 주기.";
-    if(hi >= 30) return "더운 날. 물 한 병씩 챙겨 주기.";
-    return kind === "sun" ? "햇살 좋은 날. 잠깐이라도 같이 걷기." : "구름 구경하기 좋은 날. 하늘 사진 한 장 보내 주기.";
-  }
   function drawWeather(w, air){
-    var c = w.current, h = w.hourly, D = w.daily, k = wx(c.weather_code), t = Math.round(c.temperature_2m), d = dust(air), hour = c.time.slice(0,13);
-    var rest = h.time.map(function(_, i){ return i }).filter(function(i){ return h.time[i].slice(0,13) >= hour });
-    var rainP = Math.max.apply(null, rest.filter(function(i){ return h.time[i].slice(0,10) === hour.slice(0,10) }).map(function(i){ return h.precipitation_probability[i] || 0 }));
+    var c = w.current, h = w.hourly, D = w.daily, k = wx(c.weather_code), day = c.is_day === 1, d = dust(air), hour = c.time.slice(0,13);
+    var rainP = Math.max.apply(null, h.time.map(function(t, i){ return t.slice(0,10) === hour.slice(0,10) && t.slice(0,13) >= hour ? h.precipitation_probability[i] || 0 : 0 }));
     var deg = function(v){ return Math.round(v)+"°" };
-    $("w-now").textContent = k[0]+" "+t+"°";
-    drawSky(k[1], c.is_day === 1);
-    var facts = [["최고 / 최저", deg(D.temperature_2m_max[0])+" / "+deg(D.temperature_2m_min[0])], ["비·눈 올 확률", rainP+"%"], ["미세먼지", d === null ? "정보 없음" : ["좋음","보통","나쁨","매우 나쁨"][d]]];
+    drawSky(k[1], day);
     // 아래 값은 모두 숫자나 위 표의 고정 문구입니다.
-    $("w-body").innerHTML = '<div class="wx">'+wxIcon(k[1], c.is_day === 1)+'<span><strong>'+t+'°</strong>'+k[0]+', 체감 '+deg(c.apparent_temperature)+'</span></div>'+
-      '<dl class="facts">'+facts.map(function(f){ return '<div><dt>'+f[0]+'</dt><dd>'+f[1]+'</dd></div>' }).join("")+'</dl>'+
-      '<ul class="hours">'+[3,6,9,12,15].map(function(n){ var i = rest[n], x = wx(h.weather_code[i]); return '<li>'+(+h.time[i].slice(11,13))+'시'+wxIcon(x[1], h.is_day[i] === 1)+'<b>'+deg(h.temperature_2m[i])+'</b><small>'+x[0]+'</small></li>' }).join("")+'</ul>'+
-      '<p class="kcal">내일은 '+wx(D.weather_code[1])[0]+', '+deg(D.temperature_2m_min[1])+' ~ '+deg(D.temperature_2m_max[1])+'</p>'+
-      '<p class="tip">'+wxTip(k[1], rainP, d, D.temperature_2m_max[0], t)+'</p>';
+    $("w-now").innerHTML = wxIcon(k[1], day)+'<span><b>여수 소라면 '+deg(c.temperature_2m)+' '+k[0]+'</b><small>최고 '+deg(D.temperature_2m_max[0])+' 최저 '+deg(D.temperature_2m_min[0])+'</small><small>비·눈 '+rainP+'%'+(d === null ? '' : ', 미세먼지 '+["좋음","보통","나쁨","매우 나쁨"][d])+'</small></span>';
+    $("w-now").classList.remove("hidden");
   }
   var wxAt = 0;
   function loadWeather(){
     if(document.hidden || Date.now() - wxAt < 20*6e4) return; wxAt = Date.now();
     var at = "latitude=34.80&longitude=127.63&timezone=Asia%2FSeoul";
     Promise.all([
-      getJson("https://api.open-meteo.com/v1/forecast?"+at+"&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3"),
+      getJson("https://api.open-meteo.com/v1/forecast?"+at+"&current=temperature_2m,weather_code,is_day&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&forecast_days=1"),
       getJson("https://air-quality-api.open-meteo.com/v1/air-quality?"+at+"&current=pm10,pm2_5").catch(function(){ return {} })
-    ]).then(function(r){ drawWeather(r[0], r[1].current) }).catch(function(){
-      wxAt = 0; if(!$("w-now").textContent) note("w-body", "날씨를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.");
-    });
+    ]).then(function(r){ drawWeather(r[0], r[1].current) }).catch(function(){ wxAt = 0 }); // 못 불러오면 날씨 표시만 숨겨 둡니다.
   }
   setInterval(loadWeather, 30*6e4);
 
