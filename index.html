@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>겨울방학 공부 포털</title>
+<meta name="theme-color" content="#ff6b4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="공부 포털">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff8f1;color:#2a2f3a}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  #wrap{position:relative;flex:1;min-height:0}
+  iframe{border:0;width:100%;height:100%;display:block;background:#fff8f1}
+  .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#fff8f1}
+  .hidden{display:none!important}
+  button{border:0;border-radius:12px;padding:11px 18px;font-size:15px;background:#ff6b4a;color:#fff;cursor:pointer;font-family:inherit}
+  #loading{background:radial-gradient(60% 40% at 85% 0%,rgba(255,179,71,.35),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(60,198,168,.25),transparent 70%),#fff8f1}
+  #loading img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(255,107,74,.25)}
+  #loading h1{margin:4px 0 0;font-size:22px}
+  #loading p{margin:0;color:#6b7280;font-size:14px}
+  .msg{display:flex;align-items:center;gap:10px;color:#6b7280;font-size:14px;margin-top:8px}
+  .spin{width:18px;height:18px;border:3px solid #f6dcd2;border-top-color:#ff6b4a;border-radius:50%;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  #ibtn{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:10;background:#fff;color:#ff6b4a;border:1px solid #f3d3c6;box-shadow:0 6px 18px rgba(0,0,0,.08);padding:8px 14px;font-size:13px;border-radius:999px}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:12px}
+  .sheet>div{width:100%;max-width:440px;background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.2);padding:18px}
+  .sheet h3{margin:0 0 6px;font-size:17px}
+  .sheet p{margin:0 0 8px;font-size:14px;line-height:1.55;color:#4b5563}
+  .sheet ol{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.7}
+  .sheet .row{display:flex;gap:8px}
+  .ghost{background:#f3efeb;color:#2a2f3a}
+  .dim{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <iframe id="app" title="겨울방학 공부 포털" allow="clipboard-write"></iframe>
+  <div id="loading" class="state">
+    <img src="icon-192.png" alt="">
+    <h1>겨울방학 공부 포털</h1>
+    <p>아이는 오늘 할 일을 체크하고, 엄마는 확인하고 응원해요.</p>
+    <div class="msg"><div class="spin"></div>여는 중이에요…</div>
+  </div>
+  <div id="slow" class="state hidden"><p>화면이 늦게 열리고 있어요.<br>잠시 뒤 다시 시도해 주세요.</p><button onclick="load()">다시 시도</button></div>
+  <div id="offline" class="state hidden"><p>인터넷 연결을 확인해 주세요.</p><button onclick="load()">다시 시도</button></div>
+</div>
+<button id="ibtn" type="button" class="hidden">홈 화면에 추가</button>
+<div id="dim" class="dim hidden"></div>
+<div id="sheet" class="sheet hidden" role="dialog" aria-labelledby="s-title"><div>
+  <h3 id="s-title">홈 화면에 추가하는 방법</h3>
+  <p id="s-text"></p>
+  <ol id="s-steps"></ol>
+  <div class="row"><button id="s-ok" type="button" class="hidden">설치</button><button id="s-no" type="button" class="ghost">닫기</button></div>
+</div></div>
+<script>
+  // ▼ Apps Script 웹앱 주소 (배포하고 받은 …/exec 주소를 따옴표 안에 넣어 주세요)
+  var APP_URL = "https://script.google.com/macros/s/AKfycbxZmbUPsqNod1nVoQ80_t3yn3uNLTVWG6fbE7k11bBRP1ED03Y4xYy6MJxUgdapf0O1/exec";
+  var $ = function(id){return document.getElementById(id)};
+  var timer, ready = false;
+  function show(id){["loading","slow","offline"].forEach(function(k){$(k).classList.toggle("hidden",k!==id)})}
+  function load(){
+    if(!navigator.onLine){show("offline");return}
+    ready = false; show("loading");
+    clearTimeout(timer);
+    timer = setTimeout(function(){ if(!ready) show("slow") }, 15000);
+    $("app").src = APP_URL;
+  }
+  window.addEventListener("message", function(e){
+    if(!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(e.origin)) return;
+    if(e.data && e.data.fam === "ready"){ ready = true; clearTimeout(timer); show(null); }
+  });
+  $("app").addEventListener("load", function(){
+    if(!$("app").src) return;
+    clearTimeout(timer); setTimeout(function(){ show(null) }, 1200);
+  });
+  window.addEventListener("offline", function(){show("offline")});
+  window.addEventListener("online", load);
+  if(APP_URL.indexOf("https://")!==0){ show(null); $("wrap").innerHTML='<div class="state"><p>아직 웹앱 주소가 연결되지 않았어요.<br>index.html의 APP_URL에 주소를 넣어 주세요.</p></div>'; }
+  else load();
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
+
+  // ▼ 홈 화면에 추가 안내
+  var ua = navigator.userAgent, deferred = null;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+  var mobile = ios || /Android/i.test(ua);
+  function standalone(){ return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true }
+  function steps(list){ $("s-steps").innerHTML = list.map(function(t){return "<li>"+t+"</li>"}).join("") }
+  function closeSheet(){ $("sheet").classList.add("hidden"); $("dim").classList.add("hidden") }
+  function openSheet(){
+    $("s-ok").classList.toggle("hidden", !deferred);
+    if(deferred){ $("s-title").textContent = "앱처럼 쓰세요"; $("s-text").textContent = "홈 화면에 아이콘이 생겨 한 번에 열려요."; steps([]); }
+    else if(inApp){ $("s-text").textContent = "카카오톡 같은 앱 안에서는 추가가 안 돼요. Chrome이나 Safari로 열어 주세요."; steps(["오른쪽 위 메뉴(⋮ 또는 …)를 누르고","'다른 브라우저로 열기'를 고르세요"]); }
+    else if(ios){ $("s-text").textContent = "아이폰은 Safari에서 두 번만 누르면 돼요."; steps(["아래쪽 공유 버튼(네모에 위 화살표)을 누르고","'홈 화면에 추가'를 고르세요"]); }
+    else { $("s-text").textContent = "브라우저 메뉴에서 추가할 수 있어요."; steps(["오른쪽 위 메뉴(⋮)를 누르고","'홈 화면에 추가' 또는 '앱 설치'를 고르세요"]); }
+    $("sheet").classList.remove("hidden"); $("dim").classList.remove("hidden");
+  }
+  function refreshBtn(){ $("ibtn").classList.toggle("hidden", standalone() || !(deferred || mobile)) }
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; refreshBtn() });
+  window.addEventListener("appinstalled", function(){ deferred = null; refreshBtn(); closeSheet() });
+  $("ibtn").onclick = openSheet;
+  $("s-ok").onclick = function(){ if(!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; refreshBtn(); closeSheet() }) };
+  $("s-no").onclick = closeSheet; $("dim").onclick = closeSheet;
+  refreshBtn();
+</script>
+</body>
+</html>
