@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>성장 다이어리</title>
+<title>찌뇨❤️ 성장 다이어리</title>
 <meta name="theme-color" content="#fbeedd">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="성장 다이어리">
+<meta name="apple-mobile-web-app-title" content="찌뇨❤️다이어리">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
@@ -53,7 +53,7 @@
   .top{position:relative;height:250px;margin-bottom:14px;border-radius:20px;overflow:hidden}
   .top img{width:100%;height:100%;object-fit:cover;object-position:78% 62%;display:block}
   .top div{position:absolute;inset:0;padding:18px 20px;background:linear-gradient(105deg,rgba(255,247,235,.88),rgba(255,247,235,0) 70%)}
-  .top h1{margin:0;font:700 34px/1.1 Gaegu,"Gowun Dodum",sans-serif}
+  .top h1{margin:0;word-break:keep-all;font:700 34px/1.1 Gaegu,"Gowun Dodum",sans-serif}
   .top p{margin:4px 0 0;font:700 22px/1.2 Gaegu,"Gowun Dodum",sans-serif;color:#2a2f3a}
   .grid,.col{display:grid;gap:14px;align-content:start;min-width:0}
   .us{order:-1}
@@ -156,7 +156,7 @@
 <body>
 <main id="home">
   <div class="page">
-    <header id="top" class="top"><img src="hero.webp" width="2000" height="1125" alt="들판 오솔길 앞 나무 마루에 나란히 놓인 큰 코랄색 가방과 작은 노란색 가방, 두 켤레의 운동화"><span id="sky" aria-hidden="true"></span><div><h1>성장 다이어리</h1><p id="today"></p><span id="w-now" class="wx hidden"></span></div></header>
+    <header id="top" class="top"><img src="hero.webp" width="2000" height="1125" alt="들판 오솔길 앞 나무 마루에 나란히 놓인 큰 코랄색 가방과 작은 노란색 가방, 두 켤레의 운동화"><span id="sky" aria-hidden="true"></span><div><h1>찌뇨❤️ 성장 다이어리</h1><p id="today"></p><span id="w-now" class="wx hidden"></span></div></header>
     <div class="grid">
      <div class="col">
       <section class="card">
@@ -216,10 +216,10 @@
 </main>
 <nav id="bar" class="bar hidden"><button id="back" type="button">← 메인으로</button><button id="main" type="button" class="hidden">메인으로</button></nav>
 <div id="wrap" class="behind">
-  <iframe id="app" title="성장 다이어리" allow="clipboard-write"></iframe>
+  <iframe id="app" title="찌뇨❤️ 성장 다이어리" allow="clipboard-write"></iframe>
   <div id="loading" class="state">
     <img src="icon-192.png" alt="">
-    <h1>성장 다이어리</h1>
+    <h1>찌뇨❤️ 성장 다이어리</h1>
     <p>아이는 오늘 할 일을 체크하고, 엄마는 확인하고 응원해요.</p>
     <div class="msg"><div class="spin"></div>여는 중이에요…</div>
   </div>
@@ -690,7 +690,7 @@
     $("s-ok").classList.toggle("hidden", !ok); $("s-ok").disabled = false; $("s-ok").textContent = ok || ""; $("s-ok").onclick = allowPush;
     $("sheet").classList.remove("hidden"); $("dim").classList.remove("hidden");
   }
-  function pushDenied(){ pushSheet("알림이 막혀 있어요", "휴대폰에서 이 앱의 알림을 허용한 뒤 다시 눌러 주세요.", ["휴대폰 설정에서 '알림'을 열고","'성장 다이어리'(없으면 Chrome)의 알림을 켜 주세요"]) }
+  function pushDenied(){ pushSheet("알림이 막혀 있어요", "휴대폰에서 이 앱의 알림을 허용한 뒤 다시 눌러 주세요.", ["휴대폰 설정에서 '알림'을 열고","다이어리 앱(없으면 Chrome)의 알림을 켜 주세요"]) }
   function askPush(key){
     pushKey = key;
     pushState().then(function(p){
@@ -738,7 +738,7 @@
     else if(deferred){ $("s-title").textContent = "앱처럼 쓰세요"; $("s-text").textContent = "홈 화면에 아이콘이 생겨 한 번에 열려요."; steps([]); }
     else if(inApp){ $("s-title").textContent = "홈 화면에 추가하는 방법"; $("s-text").textContent = "카카오톡 같은 앱 안에서는 추가가 안 돼요. Chrome이나 Safari로 열어 주세요."; steps(["오른쪽 위 메뉴(⋮ 또는 …)를 누르고","'다른 브라우저로 열기'를 고르세요"]); }
     else if(ios){ $("s-title").textContent = "홈 화면에 추가하는 방법"; $("s-text").textContent = "아이폰은 설치 창이 따로 없어요. Chrome이나 Safari에서 두 번만 누르면 돼요."; steps(["공유 버튼(네모에 위 화살표)을 누르고","'홈 화면에 추가'를 고르세요"]); }
-    else { $("s-title").textContent = "홈 화면에 추가하는 방법"; $("s-text").textContent = "이미 설치했다면 홈 화면의 '성장 다이어리'를 눌러 주세요. 아직이라면 메뉴에서 설치할 수 있어요."; steps(["오른쪽 위 메뉴(⋮)를 누르고","'홈 화면에 추가' 또는 '앱 설치'를 고르세요"]); }
+    else { $("s-title").textContent = "홈 화면에 추가하는 방법"; $("s-text").textContent = "이미 설치했다면 홈 화면의 다이어리 아이콘을 눌러 주세요. 아직이라면 메뉴에서 설치할 수 있어요."; steps(["오른쪽 위 메뉴(⋮)를 누르고","'홈 화면에 추가' 또는 '앱 설치'를 고르세요"]); }
     $("sheet").classList.remove("hidden"); $("dim").classList.remove("hidden");
   }
   function refreshBtn(){ $("ibtn").classList.toggle("hidden", standalone() || !(deferred || mobile)) }
