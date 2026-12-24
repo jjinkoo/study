@@ -1,6 +1,6 @@
 {
-  "name": "겨울방학 공부 포털",
-  "short_name": "공부 포털",
+  "name": "성장 다이어리",
+  "short_name": "성장 다이어리",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
