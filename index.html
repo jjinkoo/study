@@ -19,7 +19,7 @@
   html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff8f1;color:#2a2f3a}
   body{display:flex;flex-direction:column;height:100vh;height:100dvh}
   #wrap{position:relative;flex:1;min-height:0}
-  /* 다이어리는 화면 크기를 유지한 채 숨겨야 미리 불러와도 빈 화면이 되지 않습니다 */
+  /* 메인으로 돌아와도 다이어리 화면은 크기를 유지한 채 숨깁니다 */
   #wrap.away{position:fixed;inset:0;visibility:hidden;z-index:-1}
   iframe{border:0;width:100%;height:100%;display:block;background:#fff8f1}
   .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#fff8f1}
@@ -133,7 +133,7 @@
   // ▼ Apps Script 웹앱 주소 (배포하고 받은 …/exec 주소를 따옴표 안에 넣어 주세요)
   var APP_URL = "https://script.google.com/macros/s/AKfycbxZmbUPsqNod1nVoQ80_t3yn3uNLTVWG6fbE7k11bBRP1ED03Y4xYy6MJxUgdapf0O1/exec";
   var $ = function(id){return document.getElementById(id)};
-  var timer, ready = false;
+  var timer, ready = false, started = false;
   function show(id){["loading","slow","offline"].forEach(function(k){$(k).classList.toggle("hidden",k!==id)})}
   function load(){
     if(!navigator.onLine){show("offline");return}
@@ -151,9 +151,8 @@
     clearTimeout(timer); setTimeout(function(){ show(null) }, 1200);
   });
   window.addEventListener("offline", function(){show("offline")});
-  window.addEventListener("online", load);
+  window.addEventListener("online", function(){ if(started) load() });
   if(APP_URL.indexOf("https://")!==0){ show(null); $("wrap").innerHTML='<div class="state"><p>아직 웹앱 주소가 연결되지 않았어요.<br>index.html의 APP_URL에 주소를 넣어 주세요.</p></div>'; }
-  else load();
   if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
 
   // ▼ 메인페이지 ↔ 다이어리 (주소 끝 #diary 로 구분해서 휴대폰 뒤로 가기도 됩니다)
@@ -162,6 +161,8 @@
     $("home").classList.toggle("hidden", diary);
     $("bar").classList.toggle("hidden", !diary);
     $("wrap").classList.toggle("away", !diary);
+    // 숨긴 채 미리 불러오면 브라우저가 그리기를 미뤄 빈 화면이 보이므로, 처음 열 때 불러옵니다.
+    if(diary && !started && APP_URL.indexOf("https://") === 0){ started = true; load() }
   }
   $("open").onclick = function(){ location.hash = "diary" };
   $("back").onclick = function(){ location.hash = "" };
