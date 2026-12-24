@@ -4,27 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>성장 다이어리</title>
-<meta name="theme-color" content="#ff6b4a">
+<meta name="theme-color" content="#ecd6fb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성장 다이어리">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&display=swap">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff8f1;color:#2a2f3a}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Gowun Dodum",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff8f1;color:#2a2f3a}
   body{display:flex;flex-direction:column;height:100vh;height:100dvh}
-  #wrap{position:relative;flex:1;min-height:0}
-  /* 메인으로 돌아와도 다이어리 화면은 크기를 유지한 채 숨깁니다 */
-  #wrap.away{position:fixed;inset:0;visibility:hidden;z-index:-1}
+  /* 다이어리는 메인의 카드 안에 있다가, 열면 같은 자리에서 전체 화면으로 커집니다 (옮기면 새로 불러와집니다) */
+  #wrap{position:relative;height:330px;border-radius:16px;overflow:hidden}
+  .diary #home{overflow:hidden}
+  .diary .page{visibility:hidden}
+  .diary #wrap{visibility:visible;position:fixed;z-index:5;top:calc(45px + env(safe-area-inset-top));left:0;right:0;bottom:0;height:auto;border-radius:0}
   iframe{border:0;width:100%;height:100%;display:block;background:#fff8f1}
   .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#fff8f1}
   .hidden{display:none!important}
-  button{border:0;border-radius:12px;padding:11px 18px;font-size:15px;background:#ff6b4a;color:#fff;cursor:pointer;font-family:inherit}
+  button{border:0;border-radius:12px;padding:11px 18px;font-size:15px;background:#b0306a;color:#fff;cursor:pointer;font-family:inherit}
   #loading{background:radial-gradient(60% 40% at 85% 0%,rgba(255,179,71,.35),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(60,198,168,.25),transparent 70%),#fff8f1}
   #loading img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(255,107,74,.25)}
   #loading h1{margin:4px 0 0;font-size:22px}
@@ -32,7 +37,7 @@
   .msg{display:flex;align-items:center;gap:10px;color:#6b7280;font-size:14px;margin-top:8px}
   .spin{width:18px;height:18px;border:3px solid #f6dcd2;border-top-color:#ff6b4a;border-radius:50%;animation:s 1s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
-  #ibtn{display:block;margin:20px auto 0;background:#fff;color:#b93a1a;border:1px solid #f3d3c6}
+  #ibtn{display:block;margin:20px auto 0;background:#fff;color:#a02a5e;border:1px solid #efcfe0}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:12px}
   .sheet>div{width:100%;max-width:440px;background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.2);padding:18px}
   .sheet h3{margin:0 0 6px;font-size:17px}
@@ -44,23 +49,30 @@
   button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #7a5cc4;outline-offset:2px}
 
   /* 메인페이지 */
-  #home{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(160deg,#e9d8ff 0%,#facfe9 38%,#fde0c8 72%,#cfe6ff 100%)}
-  .page{max-width:960px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+  #home{flex:1;min-height:0;overflow-y:auto;background:linear-gradient(160deg,#e9d8ff 0%,#facfe9 38%,#fde0c8 72%,#cfe6ff 100%)}
+  .page{max-width:1080px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
   .top{display:flex;align-items:center;gap:12px;margin:0 4px 16px}
   .top img{width:52px;height:52px;border-radius:14px}
-  .top h1{margin:0;font-size:24px;letter-spacing:-.02em}
+  .top h1{margin:0;font:700 34px/1.1 Gaegu,"Gowun Dodum",sans-serif}
   .top p{margin:2px 0 0;font-size:14px;color:#4b5563}
-  .open{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:18px 20px;margin-bottom:14px;border-radius:20px;background:#c8401f;text-align:left;font-size:19px;font-weight:700}
-  .open small{display:block;margin-top:3px;font-size:14px;font-weight:400}
-  .open:active{background:#ab3417}
-  .grid{display:grid;gap:14px}
+  .grid,.col{display:grid;gap:14px;align-content:start;min-width:0}
+  .us{order:-1}
   .card{min-width:0;background:rgba(255,255,255,.9);border-radius:20px;padding:18px}
-  .card h2{margin:0;font-size:18px;letter-spacing:-.01em}
+  .card h2{margin:0;font:700 25px/1.2 Gaegu,"Gowun Dodum",sans-serif}
+  .link{padding:6px 0;background:none;color:#a02a5e;font-size:13px;text-decoration:underline}
+  .talk{margin:0 0 10px;padding:12px 16px;max-width:88%;width:fit-content;font:700 24px/1.4 Gaegu,"Gowun Dodum",sans-serif;word-break:keep-all;text-wrap:balance}
+  .talk small{display:block;margin-bottom:2px;font:400 13px/1.4 "Gowun Dodum",sans-serif}
+  .talk.girl{background:#fde3ee;border-radius:4px 18px 18px 18px}
+  .talk.girl small{color:#a02a5e}
+  .talk.mom{background:#ebe3fb;border-radius:18px 4px 18px 18px;margin-left:auto}
+  .talk.mom small{color:#6741a8}
+  .talk:last-child{margin-bottom:0}
+  .together{margin:0;font:700 25px/1.45 Gaegu,"Gowun Dodum",sans-serif;word-break:keep-all;text-wrap:balance}
   .head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
-  .head a{flex:none;padding:6px 0;font-size:13px;color:#b93a1a}
+  .head a{flex:none;padding:6px 0;font-size:13px;color:#a02a5e}
   .days{display:flex;gap:6px;margin-bottom:12px}
-  .days button{flex:1;min-width:0;min-height:44px;padding:6px 2px;font-size:14px;background:#f6efec;color:#4b5563}
-  .days button[aria-pressed=true]{background:#2a2f3a;color:#fff;font-weight:700}
+  .days button{flex:1;min-width:0;min-height:44px;padding:6px 2px;font-size:14px;background:#f7edf3;color:#4b5563}
+  .days button[aria-pressed=true]{background:#b0306a;color:#fff;font-weight:700}
   .menu{list-style:none;margin:0;padding:0;font-size:16px;line-height:1.75}
   .menu small{margin-left:6px;font-size:12px;color:#6b7280}
   .kcal{margin:10px 0 0;font-size:13px;color:#6b7280}
@@ -73,20 +85,20 @@
   .list a:hover b{text-decoration:underline}
   .list small{display:block;margin-top:2px;font-size:13px;color:#6b7280}
   .plan div{display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .plan em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#b93a1a}
+  .plan em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#a02a5e}
   .note{margin:0;padding:8px 0;font-size:14px;line-height:1.6;color:#4b5563}
   .foot{margin:18px 4px 0;font-size:12px;line-height:1.6;text-align:center;color:#4b5563}
-  .bar{flex:none;background:#fff;border-bottom:1px solid #f3d3c6;padding:env(safe-area-inset-top) 6px 0}
-  .bar button{min-height:44px;background:none;color:#b93a1a;font-weight:600}
-  @media (min-width:760px){.grid{grid-template-columns:1fr 1fr}.page{padding-top:36px}}
+  .bar{position:fixed;top:0;left:0;right:0;z-index:6;background:#fff;border-bottom:1px solid #f3d3c6;padding:env(safe-area-inset-top) 6px 0}
+  .bar button{min-height:44px;background:none;color:#a02a5e;font-weight:600}
+  @media (min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.us{order:0}.page{padding-top:36px}#wrap{height:430px}.us .card{padding:22px}.talk{padding:16px 20px}}
 </style>
 </head>
 <body>
 <main id="home">
   <div class="page">
     <header class="top"><img src="icon-192.png" alt=""><div><h1>성장 다이어리</h1><p id="today"></p></div></header>
-    <button id="open" type="button" class="open"><span>다이어리 열기<small>오늘 할 일 체크, 엄마의 확인과 한마디</small></span><span aria-hidden="true">→</span></button>
     <div class="grid">
+     <div class="col">
       <section class="card">
         <div class="head"><h2 id="m-title">급식</h2></div>
         <div id="m-days" class="days hidden"></div>
@@ -105,13 +117,11 @@
         <div class="head"><h2>전남광주교육 소식</h2><a href="https://www.jngjedu.kr/news/articleList.html?sc_section_code=S1N1&amp;view_type=sm" target="_blank" rel="noopener">더 보기</a></div>
         <ul id="n-edu" class="list"><li><p class="note">불러오는 중이에요…</p></li></ul>
       </section>
-    </div>
-    <button id="ibtn" type="button" class="hidden">홈 화면에 추가</button>
-    <p class="foot">급식·학사일정: 나이스 교육정보 개방 포털 / 소식: 여양중학교, 전남광주교육통<span id="updated"></span></p>
-  </div>
-</main>
-<nav id="bar" class="bar hidden"><button id="back" type="button">← 메인으로</button></nav>
-<div id="wrap" class="away">
+     </div>
+     <div class="col us">
+      <section class="card">
+        <div class="head"><h2>우리 다이어리</h2><button id="open" type="button" class="link">크게 보기</button></div>
+<div id="wrap">
   <iframe id="app" title="성장 다이어리" allow="clipboard-write"></iframe>
   <div id="loading" class="state">
     <img src="icon-192.png" alt="">
@@ -122,6 +132,30 @@
   <div id="slow" class="state hidden"><p>화면이 늦게 열리고 있어요.<br>잠시 뒤 다시 시도해 주세요.</p><button onclick="load()">다시 시도</button></div>
   <div id="offline" class="state hidden"><p>인터넷 연결을 확인해 주세요.</p><button onclick="load()">다시 시도</button></div>
 </div>
+      </section>
+      <section class="card">
+        <div class="head"><h2>말하지 못한 마음</h2></div>
+        <p class="talk girl"><small>딸의 마음</small><span id="h-girl"></span></p>
+        <p class="talk mom"><small>엄마의 마음</small><span id="h-mom"></span></p>
+      </section>
+      <section class="card">
+        <div class="head"><h2>오늘 서로에게 물어보기</h2><button id="q-next" type="button" class="link">다른 질문</button></div>
+        <div aria-live="polite">
+          <p class="talk girl"><small>딸이 엄마에게</small><span id="q-girl"></span></p>
+          <p class="talk mom"><small>엄마가 딸에게</small><span id="q-mom"></span></p>
+        </div>
+      </section>
+      <section class="card">
+        <div class="head"><h2>둘이서 해 볼까?</h2></div>
+        <p id="together" class="together"></p>
+      </section>
+     </div>
+    </div>
+    <button id="ibtn" type="button" class="hidden">홈 화면에 추가</button>
+    <p class="foot">급식·학사일정: 나이스 교육정보 개방 포털 / 소식: 여양중학교, 전남광주교육통<span id="updated"></span></p>
+  </div>
+</main>
+<nav id="bar" class="bar hidden"><button id="back" type="button">← 메인으로</button></nav>
 <div id="dim" class="dim hidden"></div>
 <div id="sheet" class="sheet hidden" role="dialog" aria-labelledby="s-title"><div>
   <h3 id="s-title">홈 화면에 추가하는 방법</h3>
@@ -133,7 +167,7 @@
   // ▼ Apps Script 웹앱 주소 (배포하고 받은 …/exec 주소를 따옴표 안에 넣어 주세요)
   var APP_URL = "https://script.google.com/macros/s/AKfycbxZmbUPsqNod1nVoQ80_t3yn3uNLTVWG6fbE7k11bBRP1ED03Y4xYy6MJxUgdapf0O1/exec";
   var $ = function(id){return document.getElementById(id)};
-  var timer, ready = false, started = false;
+  var timer, ready = false;
   function show(id){["loading","slow","offline"].forEach(function(k){$(k).classList.toggle("hidden",k!==id)})}
   function load(){
     if(!navigator.onLine){show("offline");return}
@@ -151,23 +185,79 @@
     clearTimeout(timer); setTimeout(function(){ show(null) }, 1200);
   });
   window.addEventListener("offline", function(){show("offline")});
-  window.addEventListener("online", function(){ if(started) load() });
+  window.addEventListener("online", load);
   if(APP_URL.indexOf("https://")!==0){ show(null); $("wrap").innerHTML='<div class="state"><p>아직 웹앱 주소가 연결되지 않았어요.<br>index.html의 APP_URL에 주소를 넣어 주세요.</p></div>'; }
+  else load();
   if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
 
   // ▼ 메인페이지 ↔ 다이어리 (주소 끝 #diary 로 구분해서 휴대폰 뒤로 가기도 됩니다)
   function route(){
     var diary = location.hash === "#diary";
-    $("home").classList.toggle("hidden", diary);
+    document.body.classList.toggle("diary", diary);
     $("bar").classList.toggle("hidden", !diary);
-    $("wrap").classList.toggle("away", !diary);
-    // 숨긴 채 미리 불러오면 브라우저가 그리기를 미뤄 빈 화면이 보이므로, 처음 열 때 불러옵니다.
-    if(diary && !started && APP_URL.indexOf("https://") === 0){ started = true; load() }
+    if(!diary){ $("app").blur(); window.focus() }
   }
+  // 카드 안에서 아이·엄마를 누르면 전체 화면으로 넓힙니다. 누르는 도중에 버튼 자리가 움직이지 않게 잠깐 기다립니다.
+  window.addEventListener("blur", function(){
+    setTimeout(function(){ if(document.activeElement === $("app")) location.hash = "diary" }, 450);
+  });
   $("open").onclick = function(){ location.hash = "diary" };
   $("back").onclick = function(){ location.hash = "" };
   window.addEventListener("hashchange", route);
   route();
+
+  // ▼ 엄마와 딸 이야기 (날마다 하나씩 바뀝니다. 문장은 자유롭게 고치거나 늘려도 됩니다)
+  var HEARTS = [ // [딸의 마음, 엄마의 마음]
+    ["조언보다 \"그랬구나\" 한마디가 먼저 듣고 싶을 때가 있어.", "빨리 도와주고 싶어서 답부터 말했네. 다음엔 끝까지 들을게."],
+    ["방문을 닫는 건 엄마가 싫어서가 아니야. 잠깐 혼자 있고 싶어서야.", "닫힌 문 앞에서 괜히 서성였어. 나오고 싶을 때 나와."],
+    ["괜찮다고 했지만 사실 조금 속상했어.", "괜찮다는 말에 한 번 더 물어볼걸 그랬다."],
+    ["시험 점수 말고 내가 애쓴 것도 봐 줬으면 좋겠어.", "늦게까지 켜져 있던 네 방 불빛, 엄마는 다 보고 있었어."],
+    ["짜증 내고 나서 바로 후회했어. 미안하다는 말이 어려워.", "엄마도 그래. 우리 둘 다 먼저 웃는 걸로 하자."],
+    ["친구 얘기는 그냥 들어만 줘도 마음이 풀려.", "네 친구 이름을 하나씩 외우는 중이야. 또 들려줘."],
+    ["엄마가 피곤해 보이면 나도 마음이 쓰여.", "네가 툭 건넨 \"엄마 괜찮아?\"에 하루가 다 풀렸어."],
+    ["다른 애랑 비교하면 내가 작아지는 것 같아.", "엄마가 만나고 싶었던 아이는 처음부터 너였어."],
+    ["이제 혼자 할 수 있는 것도 많아졌어.", "기특한데 조금 서운하기도 해. 천천히 커도 돼."],
+    ["가끔은 이유 없이 기분이 가라앉아.", "이유를 몰라도 괜찮아. 옆에 앉아 있을게."],
+    ["엄마한테도 꿈이 있었는지 궁금해.", "있었지. 지금도 있고. 언제 한번 들어 볼래?"],
+    ["사진 찍기 싫다고 했지만 엄마랑 찍은 건 좋아.", "네가 눈 감고 나온 사진도 엄마 폰에는 다 있어."],
+    ["\"공부했어?\"보다 \"밥 먹었어?\"가 더 좋아.", "밥 먹었냐는 말은 사실 보고 싶었다는 뜻이야."],
+    ["실수했을 때 혼날까 봐 말을 못 했어.", "무슨 일이든 엄마한테 먼저 와. 같이 생각하자."]
+  ];
+  var ASKS = [ // [딸이 엄마에게, 엄마가 딸에게]
+    ["엄마는 중학생 때 뭐 하고 놀았어?", "요즘 쉬는 시간에는 주로 뭐 해?"],
+    ["엄마가 요즘 제일 자주 듣는 노래는?", "엄마한테 추천하고 싶은 노래 하나만 골라 줄래?"],
+    ["엄마 학교 다닐 때 제일 싫어한 과목은 뭐였어?", "요즘 의외로 재미있는 과목 있어?"],
+    ["나 어릴 때 제일 웃겼던 일 하나만 얘기해 줘.", "어릴 때 기억 중에 제일 좋았던 날은 언제야?"],
+    ["오늘 엄마를 웃게 한 일이 있었어?", "오늘 급식에서 제일 맛있었던 건 뭐야?"],
+    ["엄마의 첫 단짝은 어떤 사람이었어?", "요즘 같이 있으면 제일 편한 친구는 누구야?"],
+    ["하루가 통째로 비면 엄마는 뭐 하고 싶어?", "엄마랑 하루 놀러 간다면 어디가 좋아?"],
+    ["엄마도 할머니한테 서운했던 적 있어?", "엄마가 한 말 중에 좋았던 말이 있어?"],
+    ["엄마는 스트레스 받으면 어떻게 풀어?", "기분이 안 좋을 때 엄마가 어떻게 해 주면 좋겠어?"],
+    ["내가 엄마 닮은 데가 있다면 어디야?", "엄마한테서 닮고 싶은 점, 안 닮고 싶은 점 하나씩만!"],
+    ["엄마가 내 나이로 돌아가면 뭘 제일 해 보고 싶어?", "어른이 되면 제일 먼저 하고 싶은 건 뭐야?"],
+    ["요즘 엄마가 갖고 싶은 건 뭐야?", "요즘 제일 빠져 있는 게 뭔지 엄마한테도 알려 줘."],
+    ["엄마가 스스로 칭찬해 주고 싶은 일은?", "이번 주에 스스로 잘했다 싶은 일은 뭐야?"]
+  ];
+  var TOGETHER = [
+    "저녁 먹고 딱 10분만 같이 걷기. 휴대폰은 집에 두고.",
+    "서로의 플레이리스트에서 한 곡씩 바꿔 듣기.",
+    "거울 앞에서 나란히 팩 붙이고 15분 누워 있기.",
+    "오늘 찍은 사진 한 장씩 보여 주고 무슨 순간인지 말해 주기.",
+    "편의점에서 서로가 좋아할 간식 골라 주기.",
+    "엄마 어릴 때 사진이랑 내 사진 나란히 놓고 닮은 곳 찾기.",
+    "포스트잇에 고마운 일 하나씩 적어 냉장고에 붙이기.",
+    "주말 아침 메뉴를 같이 정하고 같이 만들기.",
+    "서로 머리 빗어 주기. 묶는 모양은 해 주는 사람 마음대로.",
+    "자기 전에 이불 덮고 드라마 한 편 같이 보기.",
+    "올해 가기 전에 같이 하고 싶은 일 세 가지 적어 보기."
+  ];
+  function ask(i){ var q = ASKS[i % ASKS.length]; $("q-girl").textContent = q[0]; $("q-mom").textContent = q[1] }
+  function loadStory(today){
+    var d = toDate(today), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5), h = HEARTS[n % HEARTS.length], k = n;
+    $("h-girl").textContent = h[0]; $("h-mom").textContent = h[1];
+    $("together").textContent = TOGETHER[n % TOGETHER.length];
+    ask(k); $("q-next").onclick = function(){ ask(++k) };
+  }
 
   // ▼ 급식·일정·소식
   var DAY = ["일","월","화","수","목","금","토"];
@@ -215,7 +305,7 @@
 
   function drawLinks(id, items){
     if(!items.length){ note(id, "새 소식이 없어요."); return }
-    $(id).replaceChildren.apply($(id), items.slice(0,5).map(function(n){
+    $(id).replaceChildren.apply($(id), items.slice(0,3).map(function(n){
       var a = el("a"); a.target = "_blank"; a.rel = "noopener";
       if(/^https:\/\//.test(n.url)) a.href = n.url;
       a.append(el("b", n.title), el("small", (n.tag ? n.tag+" · " : "")+md(n.date)));
@@ -223,7 +313,7 @@
     }));
   }
   function drawSchedule(items, today){
-    items = items.filter(function(e){ return e.end >= today }).slice(0,6);
+    items = items.filter(function(e){ return e.end >= today }).slice(0,4);
     if(!items.length){ note("n-schedule", "등록된 일정이 없어요."); return }
     $("n-schedule").replaceChildren.apply($("n-schedule"), items.map(function(e){
       var left = Math.round((toDate(e.start)-toDate(today))/864e5), row = el("div"), t = el("span");
@@ -243,7 +333,7 @@
   var shown;
   function loadHome(){
     var today = iso(new Date()); if(shown === today) return; shown = today;
-    $("today").textContent = md(today); loadMeals(today); loadNews(today);
+    $("today").textContent = md(today); loadStory(today); loadMeals(today); loadNews(today);
   }
   loadHome();
   // 앱을 켜 둔 채 날짜가 바뀌면 다시 불러옵니다.
