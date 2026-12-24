@@ -76,6 +76,16 @@
   .talk.mom{background:#fbd5c8;border-radius:18px 4px 18px 18px;margin-left:auto}
   .talk.mom small{color:#95321f}
   .talk:last-child{margin-bottom:0}
+  .tip{margin:0 0 12px}
+  .talk[tabindex]{outline:none}
+  .talk.shut{display:block;width:88%;color:inherit;text-align:left;font-size:22px}
+  .talk.shut svg{width:22px;height:22px;margin-right:8px;vertical-align:-4px}
+  .send{padding:10px 16px;border-radius:14px;background:#a03d2b;color:#fff;font-size:15px;font-weight:700}
+  .talk .send{display:block;margin-top:10px;background:rgba(255,255,255,.75);color:#2a2f3a;font-family:"Gowun Dodum",sans-serif}
+  .kinds{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .kinds button{padding:10px 16px;border-radius:14px;background:#f6f3fb;color:#4b4560;font-size:15px;font-weight:700}
+  .kinds button[aria-pressed=true]{background:#4b4560;color:#fff}
+  .acts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:14px}
   .together{margin:0;font:700 25px/1.45 Gaegu,"Gowun Dodum",sans-serif;word-break:keep-all;text-wrap:balance}
   .head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
   .head a{flex:none;padding:6px 0;font-size:13px;color:#a03d2b}
@@ -182,9 +192,9 @@
         <ul id="words" class="list words"></ul>
       </section>
       <section class="card">
-        <div class="head"><h2>말하지 못한 마음</h2></div>
-        <p class="talk girl"><small>딸의 마음</small><span id="h-girl"></span></p>
-        <p class="talk mom"><small>엄마의 마음</small><span id="h-mom"></span></p>
+        <div class="head"><h2>말하지 못한 마음</h2><button id="h-next" type="button" class="link">다른 마음</button></div>
+        <p class="note tip">쪽지를 눌러 열어 보세요. 내 마음과 같으면 그대로 보내도 돼요.</p>
+        <div id="hearts" aria-live="polite"></div>
       </section>
       <section class="card">
         <div class="head"><h2>오늘 서로에게 물어보기</h2><button id="q-next" type="button" class="link">다른 질문</button></div>
@@ -195,7 +205,9 @@
       </section>
       <section class="card">
         <div class="head"><h2>둘이서 해 볼까?</h2></div>
-        <p id="together" class="together"></p>
+        <div id="t-kinds" class="kinds"></div>
+        <p id="together" class="together" aria-live="polite"></p>
+        <div class="acts"><button id="t-send" type="button" class="send">같이 하자고 보내기</button><button id="t-next" type="button" class="link">다른 것 뽑기</button></div>
       </section>
      </div>
     </div>
@@ -324,18 +336,29 @@
     ["요즘 엄마가 갖고 싶은 건 뭐야?", "요즘 제일 빠져 있는 게 뭔지 엄마한테도 알려 줘."],
     ["엄마가 스스로 칭찬해 주고 싶은 일은?", "이번 주에 스스로 잘했다 싶은 일은 뭐야?"]
   ];
-  var TOGETHER = [
-    "저녁 먹고 딱 10분만 같이 걷기. 휴대폰은 집에 두고.",
-    "서로의 플레이리스트에서 한 곡씩 바꿔 듣기.",
-    "거울 앞에서 나란히 팩 붙이고 15분 누워 있기.",
-    "오늘 찍은 사진 한 장씩 보여 주고 무슨 순간인지 말해 주기.",
-    "편의점에서 서로가 좋아할 간식 골라 주기.",
-    "엄마 어릴 때 사진이랑 내 사진 나란히 놓고 닮은 곳 찾기.",
-    "포스트잇에 고마운 일 하나씩 적어 냉장고에 붙이기.",
-    "주말 아침 메뉴를 같이 정하고 같이 만들기.",
-    "서로 머리 빗어 주기. 묶는 모양은 해 주는 사람 마음대로.",
-    "자기 전에 이불 덮고 드라마 한 편 같이 보기.",
-    "올해 가기 전에 같이 하고 싶은 일 세 가지 적어 보기."
+  var TOGETHER = [ // [이름, 할 일들]
+    ["10분이면 돼", [
+      "저녁 먹고 딱 10분만 같이 걷기. 휴대폰은 집에 두고.",
+      "서로의 플레이리스트에서 한 곡씩 바꿔 듣기.",
+      "오늘 찍은 사진 한 장씩 보여 주고 무슨 순간인지 말해 주기.",
+      "포스트잇에 고마운 일 하나씩 적어 냉장고에 붙이기.",
+      "서로 머리 빗어 주기. 묶는 모양은 해 주는 사람 마음대로.",
+      "오늘 하루를 이모티콘 세 개로 보내고 무슨 뜻인지 맞혀 보기."
+    ]],
+    ["집에서", [
+      "거울 앞에서 나란히 팩 붙이고 15분 누워 있기.",
+      "엄마 어릴 때 사진이랑 내 사진 나란히 놓고 닮은 곳 찾기.",
+      "주말 아침 메뉴를 같이 정하고 같이 만들기.",
+      "자기 전에 이불 덮고 드라마 한 편 같이 보기.",
+      "올해 가기 전에 같이 하고 싶은 일 세 가지 적어 보기."
+    ]],
+    ["밖에서", [
+      "편의점에서 서로가 좋아할 간식 골라 주기.",
+      "여수 밤바다 보면서 따뜻한 음료 한 잔씩 마시기.",
+      "서점에서 서로에게 어울리는 책 한 권씩 골라 주기.",
+      "네 컷 사진 찍고 한 장씩 나눠 갖기.",
+      "동네에서 안 가 본 골목으로 한 바퀴 돌아보기."
+    ]]
   ];
   var WORDS = [ // "단어|뜻|예문|해석" 하루 3개씩 차례로 나옵니다.
     "achieve|이루다, 해내다|She achieved her goal.|그녀는 목표를 이루었다.",
@@ -440,10 +463,37 @@
     "surprise|놀라게 하다, 놀라움|The news surprised everyone.|그 소식은 모두를 놀라게 했다."
   ];
   function ask(i){ var q = ASKS[i % ASKS.length]; $("q-girl").textContent = q[0]; $("q-mom").textContent = q[1] }
+  // 휴대폰의 보내기 창(카카오톡, 문자 등)을 엽니다. 없는 브라우저에서는 글을 복사합니다.
+  function send(b, text){
+    if(navigator.share) return navigator.share({text:text}).catch(function(){});
+    navigator.clipboard.writeText(text).then(function(){ b.textContent = "복사했어요. 대화창에 붙여 넣으세요" }, function(){ b.textContent = "글을 길게 눌러 복사해 주세요" });
+  }
+  function hearts(i){
+    $("hearts").replaceChildren.apply($("hearts"), HEARTS[i % HEARTS.length].map(function(text, who){
+      var cls = who ? "talk mom" : "talk girl", name = who ? "엄마의 마음" : "딸의 마음", shut = el("button", "", cls+" shut");
+      shut.type = "button"; shut.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'+name+' 열어 보기';
+      shut.onclick = function(){
+        var p = el("div", "", cls), b = el("button", who ? "딸에게 보내기" : "엄마에게 보내기", "send"); b.type = "button";
+        b.onclick = function(){ send(b, text) };
+        p.append(el("small", name), text, b); p.tabIndex = -1; shut.replaceWith(p); p.focus({preventScroll:true});
+      };
+      return shut;
+    }));
+  }
+  function together(kind, i){
+    var list = TOGETHER[kind][1], text = list[i % list.length];
+    $("together").textContent = text; $("t-send").textContent = "같이 하자고 보내기";
+    $("t-send").onclick = function(){ send(this, "우리 이거 같이 해 볼까? "+text) };
+    $("t-next").onclick = function(){ together(kind, i+1) };
+    $("t-kinds").replaceChildren.apply($("t-kinds"), TOGETHER.map(function(t, k){
+      var b = el("button", t[0]); b.type = "button"; b.setAttribute("aria-pressed", k === kind);
+      b.onclick = function(){ together(k, i); $("t-kinds").children[k].focus() }; return b;
+    }));
+  }
   function loadStory(today){
-    var d = toDate(today), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5), h = HEARTS[n % HEARTS.length], k = n;
-    $("h-girl").textContent = h[0]; $("h-mom").textContent = h[1];
-    $("together").textContent = TOGETHER[n % TOGETHER.length];
+    var d = toDate(today), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5), k = n, m = n;
+    hearts(m); $("h-next").onclick = function(){ hearts(++m) };
+    together(0, n);
     $("words").replaceChildren.apply($("words"), [0, 1, 2].map(function(i){
       var w = WORDS[(n * 3 + i) % WORDS.length].split("|"), row = el("div");
       row.append(sayBtn(w[0], ""), el("em", w[1]), sayBtn(w[2], "ex"), el("small", w[3]));
