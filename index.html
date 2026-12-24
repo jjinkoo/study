@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>성장 다이어리</title>
-<meta name="theme-color" content="#ecd6fb">
+<meta name="theme-color" content="#fbeedd">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="성장 다이어리">
@@ -29,7 +29,7 @@
   iframe{border:0;width:100%;height:100%;display:block;background:#fff8f1}
   .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#fff8f1}
   .hidden{display:none!important}
-  button{border:0;border-radius:12px;padding:11px 18px;font-size:15px;background:#b0306a;color:#fff;cursor:pointer;font-family:inherit}
+  button{border:0;border-radius:12px;padding:11px 18px;font-size:15px;background:#b4452f;color:#fff;cursor:pointer;font-family:inherit}
   #loading{background:radial-gradient(60% 40% at 85% 0%,rgba(255,179,71,.35),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(60,198,168,.25),transparent 70%),#fff8f1}
   #loading img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(255,107,74,.25)}
   #loading h1{margin:4px 0 0;font-size:22px}
@@ -37,7 +37,7 @@
   .msg{display:flex;align-items:center;gap:10px;color:#6b7280;font-size:14px;margin-top:8px}
   .spin{width:18px;height:18px;border:3px solid #f6dcd2;border-top-color:#ff6b4a;border-radius:50%;animation:s 1s linear infinite}
   @keyframes s{to{transform:rotate(360deg)}}
-  #ibtn{display:block;margin:20px auto 0;background:#fff;color:#a02a5e;border:1px solid #efcfe0}
+  #ibtn{display:block;margin:20px auto 0;background:#fff;color:#a03d2b;border:1px solid #efcfe0}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:12px}
   .sheet>div{width:100%;max-width:440px;background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.2);padding:18px}
   .sheet h3{margin:0 0 6px;font-size:17px}
@@ -49,30 +49,31 @@
   button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #7a5cc4;outline-offset:2px}
 
   /* 메인페이지 */
-  #home{flex:1;min-height:0;overflow-y:auto;background:linear-gradient(160deg,#e9d8ff 0%,#facfe9 38%,#fde0c8 72%,#cfe6ff 100%)}
+  #home{flex:1;min-height:0;overflow-y:auto;background:linear-gradient(180deg,#fdf1e0 0%,#fbdccb 50%,#f8ecc0 100%)}
   .page{max-width:1080px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
-  .top{display:flex;align-items:center;gap:12px;margin:0 4px 16px}
-  .top img{width:52px;height:52px;border-radius:14px}
+  .top{position:relative;height:250px;margin-bottom:14px;border-radius:20px;overflow:hidden}
+  .top img{width:100%;height:100%;object-fit:cover;object-position:78% 62%;display:block}
+  .top div{position:absolute;inset:0;padding:18px 20px;background:linear-gradient(180deg,rgba(255,247,235,.88),rgba(255,247,235,0) 58%)}
   .top h1{margin:0;font:700 34px/1.1 Gaegu,"Gowun Dodum",sans-serif}
-  .top p{margin:2px 0 0;font-size:14px;color:#4b5563}
+  .top p{margin:4px 0 0;font-size:15px;color:#4a3a30}
   .grid,.col{display:grid;gap:14px;align-content:start;min-width:0}
   .us{order:-1}
   .card{min-width:0;background:rgba(255,255,255,.9);border-radius:20px;padding:18px}
   .card h2{margin:0;font:700 25px/1.2 Gaegu,"Gowun Dodum",sans-serif}
-  .link{padding:6px 0;background:none;color:#a02a5e;font-size:13px;text-decoration:underline}
+  .link{padding:6px 0;background:none;color:#a03d2b;font-size:13px;text-decoration:underline}
   .talk{margin:0 0 10px;padding:12px 16px;max-width:88%;width:fit-content;font:700 24px/1.4 Gaegu,"Gowun Dodum",sans-serif;word-break:keep-all;text-wrap:balance}
   .talk small{display:block;margin-bottom:2px;font:400 13px/1.4 "Gowun Dodum",sans-serif}
-  .talk.girl{background:#fde3ee;border-radius:4px 18px 18px 18px}
-  .talk.girl small{color:#a02a5e}
-  .talk.mom{background:#ebe3fb;border-radius:18px 4px 18px 18px;margin-left:auto}
-  .talk.mom small{color:#6741a8}
+  .talk.girl{background:#fbf0b8;border-radius:4px 18px 18px 18px}
+  .talk.girl small{color:#705600}
+  .talk.mom{background:#fbd5c8;border-radius:18px 4px 18px 18px;margin-left:auto}
+  .talk.mom small{color:#95321f}
   .talk:last-child{margin-bottom:0}
   .together{margin:0;font:700 25px/1.45 Gaegu,"Gowun Dodum",sans-serif;word-break:keep-all;text-wrap:balance}
   .head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
-  .head a{flex:none;padding:6px 0;font-size:13px;color:#a02a5e}
+  .head a{flex:none;padding:6px 0;font-size:13px;color:#a03d2b}
   .days{display:flex;gap:6px;margin-bottom:12px}
-  .days button{flex:1;min-width:0;min-height:44px;padding:6px 2px;font-size:14px;background:#f7edf3;color:#4b5563}
-  .days button[aria-pressed=true]{background:#b0306a;color:#fff;font-weight:700}
+  .days button{flex:1;min-width:0;min-height:44px;padding:6px 2px;font-size:14px;background:#faeee6;color:#4b5563}
+  .days button[aria-pressed=true]{background:#b4452f;color:#fff;font-weight:700}
   .menu{list-style:none;margin:0;padding:0;font-size:16px;line-height:1.75}
   .menu small{margin-left:6px;font-size:12px;color:#6b7280}
   .kcal{margin:10px 0 0;font-size:13px;color:#6b7280}
@@ -85,18 +86,18 @@
   .list a:hover b{text-decoration:underline}
   .list small{display:block;margin-top:2px;font-size:13px;color:#6b7280}
   .plan div{display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .plan em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#a02a5e}
+  .plan em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#a03d2b}
   .note{margin:0;padding:8px 0;font-size:14px;line-height:1.6;color:#4b5563}
   .foot{margin:18px 4px 0;font-size:12px;line-height:1.6;text-align:center;color:#4b5563}
   .bar{position:fixed;top:0;left:0;right:0;z-index:6;background:#fff;border-bottom:1px solid #f3d3c6;padding:env(safe-area-inset-top) 6px 0}
-  .bar button{min-height:44px;background:none;color:#a02a5e;font-weight:600}
-  @media (min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.us{order:0}.page{padding-top:36px}#wrap{height:430px}.us .card{padding:22px}.talk{padding:16px 20px}}
+  .bar button{min-height:44px;background:none;color:#a03d2b;font-weight:600}
+  @media (min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.us{order:0}.page{padding-top:28px}.top{height:430px}.top img{object-position:50% 72%}.top div{padding:30px 34px;background:linear-gradient(105deg,rgba(255,247,235,.85),rgba(255,247,235,0) 45%)}.top h1{font-size:60px}.top p{font-size:18px}#wrap{height:430px}.us .card{padding:22px}.talk{padding:16px 20px}}
 </style>
 </head>
 <body>
 <main id="home">
   <div class="page">
-    <header class="top"><img src="icon-192.png" alt=""><div><h1>성장 다이어리</h1><p id="today"></p></div></header>
+    <header class="top"><img src="hero.webp" width="2000" height="1125" alt="들판 오솔길 앞 나무 마루에 나란히 놓인 큰 코랄색 가방과 작은 노란색 가방, 두 켤레의 운동화"><div><h1>성장 다이어리</h1><p id="today"></p></div></header>
     <div class="grid">
      <div class="col">
       <section class="card">
