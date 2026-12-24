@@ -1,0 +1,153 @@
+{
+ "school": {
+  "updated": "2026-12-24T10:33+09:00",
+  "items": [
+   {
+    "tag": "학교행사",
+    "title": "2026학년도 여양한마당",
+    "date": "2026-12-22",
+    "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152237&nttSn=1801336567&bbsId=152237"
+   },
+   {
+    "tag": "가정통신문",
+    "title": "2026학년도 「농어촌 꿈나무」 결연사업 진로체험활동 안내",
+    "date": "2026-12-15",
+    "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152236&nttSn=1801327408&bbsId=152236"
+   },
+   {
+    "tag": "학교행사",
+    "title": "2026학년도 학생자치회임원 리더십 캠프",
+    "date": "2026-12-14",
+    "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152237&nttSn=1801325743&bbsId=152237"
+   },
+   {
+    "tag": "공지",
+    "title": "AI활용 학교 시험 부정행위 방지 '정기시험 운영 주요사항' 안내",
+    "date": "2026-12-01",
+    "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152231&nttSn=1801312241&bbsId=152231"
+   },
+   {
+    "tag": "가정통신문",
+    "title": "2026학년도 학생자치회임원 리더십캠프 안내",
+    "date": "2026-12-01",
+    "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152236&nttSn=1801311279&bbsId=152236"
+   },
+   {
+    "tag": "가정통신문",
+    "title": "학교 시험 유의사항",
+    "date": "2026-11-27",
+    "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152236&nttSn=1801308452&bbsId=152236"
+   }
+  ]
+ },
+ "edu": {
+  "updated": "2026-12-24T10:33+09:00",
+  "items": [
+   {
+    "title": "신안해양과학고 6명 해양수산직 공무원 되다",
+    "date": "2026-12-24",
+    "url": "https://www.jngjedu.kr/news/articleView.html?idxno=302200"
+   },
+   {
+    "title": "전남광주교육청, 5대 영역 44개 공약사업 실천 계획안 마련",
+    "date": "2026-12-23",
+    "url": "https://www.jngjedu.kr/news/articleView.html?idxno=302195"
+   },
+   {
+    "title": "전남광주특별시교육청 ‘교원 마음쉼 프로그램’ 성료",
+    "date": "2026-12-23",
+    "url": "https://www.jngjedu.kr/news/articleView.html?idxno=302165"
+   },
+   {
+    "title": "전남광주특별시교육청, 2026년 민원행정서비스 우수부서 시상",
+    "date": "2026-12-23",
+    "url": "https://www.jngjedu.kr/news/articleView.html?idxno=302140"
+   },
+   {
+    "title": "학생 민주주의 역사 계승 ‘민주주의역사누리터’ 문 열었다",
+    "date": "2026-12-23",
+    "url": "https://www.jngjedu.kr/news/articleView.html?idxno=302139"
+   },
+   {
+    "title": "전남광주특별시교육청, 교육활동 보호 위한 교육공동체 소통의 장 열어",
+    "date": "2026-12-22",
+    "url": "https://www.jngjedu.kr/news/articleView.html?idxno=302113"
+   }
+  ]
+ },
+ "schedule": {
+  "updated": "2026-12-24T10:33+09:00",
+  "items": [
+   {
+    "title": "성탄절",
+    "start": "2026-12-25",
+    "end": "2026-12-25"
+   },
+   {
+    "title": "졸업진급사정회",
+    "start": "2026-12-28",
+    "end": "2026-12-28"
+   },
+   {
+    "title": "신정",
+    "start": "2027-01-01",
+    "end": "2027-01-01"
+   },
+   {
+    "title": "겨울방학선언",
+    "start": "2027-01-05",
+    "end": "2027-01-05"
+   },
+   {
+    "title": "겨울방학",
+    "start": "2027-01-06",
+    "end": "2027-02-01"
+   },
+   {
+    "title": "개학",
+    "start": "2027-02-02",
+    "end": "2027-02-02"
+   },
+   {
+    "title": "졸업식",
+    "start": "2027-02-03",
+    "end": "2027-02-03"
+   },
+   {
+    "title": "종업식",
+    "start": "2027-02-04",
+    "end": "2027-02-04"
+   },
+   {
+    "title": "겨울방학",
+    "start": "2027-02-05",
+    "end": "2027-02-05"
+   },
+   {
+    "title": "설연휴",
+    "start": "2027-02-06",
+    "end": "2027-02-08"
+   },
+   {
+    "title": "설날",
+    "start": "2027-02-07",
+    "end": "2027-02-07"
+   },
+   {
+    "title": "대체공휴일",
+    "start": "2027-02-09",
+    "end": "2027-02-09"
+   },
+   {
+    "title": "겨울방학",
+    "start": "2027-02-10",
+    "end": "2027-02-26"
+   },
+   {
+    "title": "새학년 준비기간",
+    "start": "2027-02-22",
+    "end": "2027-02-24"
+   }
+  ]
+ }
+}
