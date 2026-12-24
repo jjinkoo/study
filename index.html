@@ -22,6 +22,9 @@
   html,body{margin:0;height:100%;overflow:hidden;font-family:"Gowun Dodum",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff8f1;color:#2a2f3a}
   body{display:flex;flex-direction:column;height:100vh;height:100dvh}
   #wrap{position:relative;flex:1;min-height:0;margin-top:calc(45px + env(safe-area-inset-top))}
+  #wrap.behind{position:fixed;inset:0;z-index:-1}
+  #loading>*{animation:late .2s .3s both}
+  @keyframes late{from{opacity:0}}
   iframe{border:0;width:100%;height:100%;display:block;background:#fff8f1}
   .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#fff8f1}
   .hidden{display:none!important}
@@ -186,7 +189,7 @@
   </div>
 </main>
 <nav id="bar" class="bar hidden"><button id="back" type="button">← 메인으로</button></nav>
-<div id="wrap" class="hidden">
+<div id="wrap" class="behind">
   <iframe id="app" title="성장 다이어리" allow="clipboard-write"></iframe>
   <div id="loading" class="state">
     <img src="icon-192.png" alt="">
@@ -208,25 +211,34 @@
   // ▼ Apps Script 웹앱 주소 (배포하고 받은 …/exec 주소를 따옴표 안에 넣어 주세요)
   var APP_URL = "https://script.google.com/macros/s/AKfycbxZmbUPsqNod1nVoQ80_t3yn3uNLTVWG6fbE7k11bBRP1ED03Y4xYy6MJxUgdapf0O1/exec";
   var $ = function(id){return document.getElementById(id)};
-  var timer, ready = false, role = null;
+  // 다이어리는 메인페이지를 보는 동안 뒤에서 미리 열어 두고, 버튼을 누르면 누구인지만 알려 줍니다.
+  var timer, role = null, app = null; // app: 준비가 끝난 다이어리 창
   function show(id){["loading","slow","offline"].forEach(function(k){$(k).classList.toggle("hidden",k!==id)})}
   function load(){
+    app = null; clearTimeout(timer); timer = 0;
     if(!navigator.onLine){show("offline");return}
-    ready = false; show("loading");
-    clearTimeout(timer);
-    timer = setTimeout(function(){ if(!ready) show("slow") }, 15000);
+    show("loading");
     // 새 iframe으로 갈아 끼워야 휴대폰 뒤로 가기가 메인페이지로 바로 돌아옵니다.
-    var old = $("app"), f = old.cloneNode();
-    f.src = APP_URL + "?role=" + role;
-    f.addEventListener("load", function(){ clearTimeout(timer); setTimeout(function(){ if($("app") === f) show(null) }, 1200) });
+    var old = $("app"), f = old.cloneNode(), loaded = false;
+    f.src = APP_URL;
+    f.addEventListener("load", function(){ loaded = true });
+    timer = setTimeout(function(){ timer = 0; show(loaded ? null : "slow") }, 15000);
     old.replaceWith(f);
+  }
+  function open_(){
+    show("loading"); clearTimeout(timer);
+    timer = setTimeout(function(){ timer = 0; app = null; show("slow") }, 15000);
+    app.win.postMessage({fam:"open", role:role}, app.origin);
   }
   window.addEventListener("message", function(e){
     if(!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(e.origin)) return;
-    if(e.data && e.data.fam === "ready"){ ready = true; clearTimeout(timer); show(null); }
+    if(!e.data || e.data.fam !== "ready") return;
+    clearTimeout(timer); timer = 0;
+    var first = !app; app = {win:e.source, origin:e.origin};
+    if(first && role) open_(); else show(null);
   });
-  window.addEventListener("offline", function(){show("offline")});
-  window.addEventListener("online", function(){ if(role) load() });
+  window.addEventListener("offline", function(){ if(!app) show("offline") });
+  window.addEventListener("online", function(){ if(!app) load() });
   if(APP_URL.indexOf("https://")!==0){ show(null); $("wrap").innerHTML='<div class="state"><p>아직 웹앱 주소가 연결되지 않았어요.<br>index.html의 APP_URL에 주소를 넣어 주세요.</p></div>'; }
   if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
 
@@ -235,12 +247,15 @@
     var want = {"#kid":"kid", "#mom":"mom"}[location.hash];
     $("home").classList.toggle("hidden", !!want);
     $("bar").classList.toggle("hidden", !want);
-    $("wrap").classList.toggle("hidden", !want);
-    if(want && want !== role && APP_URL.indexOf("https://") === 0){ role = want; load() }
+    // 화면에서 완전히 빼면(display:none) 미리 그려 두지 못해서 메인페이지 뒤에 깔아 둡니다.
+    $("wrap").classList.toggle("behind", !want); $("wrap").inert = !want;
+    role = want || null;
+    if(want){ if(app) open_(); else if(!timer) load() }
   }
   document.querySelectorAll(".role").forEach(function(b){ b.onclick = function(){ location.hash = b.dataset.role } });
   $("back").onclick = function(){ location.hash = "" };
   window.addEventListener("hashchange", route);
+  if(APP_URL.indexOf("https://") === 0) load();
   route();
 
   // ▼ 엄마와 딸 이야기 (날마다 하나씩 바뀝니다. 문장은 자유롭게 고치거나 늘려도 됩니다)
