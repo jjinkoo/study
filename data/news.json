@@ -1,22 +1,28 @@
 {
  "school": {
-  "updated": "2026-12-30T11:43+09:00",
+  "updated": "2026-12-31T11:45+09:00",
   "items": [
    {
     "tag": "가정통신문",
-    "title": "가정통신문제59호(2026학년도 겨울방학 영어교실 운영 계획) 신규글",
+    "title": "가정통신문 제60호(학습력 키움 프로그램 참가 안내-겨울방학) 신규글",
+    "date": "2026-12-30",
+    "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152236&nttSn=1801344231&bbsId=152236"
+   },
+   {
+    "tag": "가정통신문",
+    "title": "가정통신문제59호(2026학년도 겨울방학 영어교실 운영 계획)",
     "date": "2026-12-30",
     "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152236&nttSn=1801343883&bbsId=152236"
    },
    {
     "tag": "가정통신문",
-    "title": "가정통신문 제58호(2026학년도 겨울방학 국어교실 운영) 신규글",
+    "title": "2026학년도 겨울방학 국어교실 운영",
     "date": "2026-12-30",
     "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152236&nttSn=1801343637&bbsId=152236"
    },
    {
     "tag": "가정통신문",
-    "title": "가정통신문제57호 (우수학생 맞춤형 프로그램 참가안내) 신규글",
+    "title": "가정통신문제57호 (우수학생 맞춤형 프로그램 참가안내)",
     "date": "2026-12-30",
     "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152236&nttSn=1801343456&bbsId=152236"
    },
@@ -31,18 +37,17 @@
     "title": "2026학년도 여양한마당",
     "date": "2026-12-22",
     "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152237&nttSn=1801336567&bbsId=152237"
-   },
-   {
-    "tag": "가정통신문",
-    "title": "2026학년도 「농어촌 꿈나무」 결연사업 진로체험활동 안내",
-    "date": "2026-12-15",
-    "url": "https://yeoyang.jge.ms.kr/yeoyang_ms/na/ntt/selectNttInfo.do?mi=152236&nttSn=1801327408&bbsId=152236"
    }
   ]
  },
  "edu": {
-  "updated": "2026-12-30T19:50+09:00",
+  "updated": "2026-12-31T11:45+09:00",
   "items": [
+   {
+    "title": "전남광주특별시교육청, 민원 서비스 품질 높이고, 담당자 보호 두텁게",
+    "date": "2026-12-31",
+    "url": "https://www.jngjedu.kr/news/articleView.html?idxno=302527"
+   },
    {
     "title": "전남광주특별시교육청, ‘교육통합 소통창구’ 개설",
     "date": "2026-12-30",
@@ -67,16 +72,11 @@
     "title": "전남광주특별시교육청, 2027학년도 중등교사 임용시험 1차 합격자 발표",
     "date": "2026-12-29",
     "url": "https://www.jngjedu.kr/news/articleView.html?idxno=302403"
-   },
-   {
-    "title": "전남광주교육청, ‘반도체 특화 마이스터고’ 개교 준비 컨설팅",
-    "date": "2026-12-28",
-    "url": "https://www.jngjedu.kr/news/articleView.html?idxno=302364"
    }
   ]
  },
  "schedule": {
-  "updated": "2026-12-30T19:51+09:00",
+  "updated": "2026-12-31T11:46+09:00",
   "items": [
    {
     "title": "신정",
